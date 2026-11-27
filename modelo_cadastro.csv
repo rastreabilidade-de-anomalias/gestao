@@ -1,0 +1,3 @@
+﻿id;rota ida;rota retorno;turma;jornada;status;bairro;ponto;lat;lon;empresa;obs
+P-00001;ROP-01;TN-05;A;Turno 07h-19h;Ativo;Cohatrac;PT-00012;;;Vale;
+P-00002;TN-03;TN-03;C;Turno 19h-07h;Ativo;Anil;;-2.5307;-44.2302;Vale;
