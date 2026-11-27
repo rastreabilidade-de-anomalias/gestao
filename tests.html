@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Testes — Transport Intelligence</title>
+<link rel="stylesheet" href="css/style.css"><style>body{padding:20px}.view{margin:0}li.ok{color:#15803d}li.fail{color:#DC2626;font-weight:600}</style></head>
+<body><div class="view"><h1>Testes automatizados das regras de negócio</h1><p class="muted">Rodam com um projeto temporário em memória — seus dados não são alterados.</p><div id="out">Executando…</div></div>
+<script>window.__NO_INIT = true;</script>
+<script src="js/util.js"></script><script src="js/store.js"></script><script src="js/importer.js"></script><script src="js/engine.js"></script><script src="js/engine2.js"></script><script src="js/tests.js"></script>
+<script>
+App.runTests().then(r => { const ok = r.filter(x => x.ok).length; document.getElementById('out').innerHTML = `<p><b>${ok}/${r.length} testes aprovados</b></p><ol>${r.map(x => `<li class="${x.ok ? 'ok' : 'fail'}">${x.ok ? '✓' : '✕'} ${x.name}${x.msg ? ' — <small>' + x.msg + '</small>' : ''}</li>`).join('')}</ol>`; });
+</script></body></html>
