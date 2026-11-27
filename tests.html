@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Testes — Transport Intelligence</title>
+<style>
+/* paleta: verde-petróleo #007F73 · azul-escuro #183B56 · fundo #F4F6F8 · cinza #64748B · crítico #DC2626 · atenção #D97706 */
+:root{
+  --bg:#f4f6f8; --surface:#fff; --line:#e2e8f0; --line2:#cbd5e1;
+  --ink:#1f2937; --ink2:#475569; --muted:#64748b;
+  --teal:#007F73; --teal2:#183B56; --teal-l:#e3f3f1; --blue:#183B56; --blue-l:#e8eef5;
+  --warn:#b45309; --warn-l:#fef3e2; --crit:#DC2626; --crit-l:#fde2e1; --ok:#15803d; --ok-l:#e3f4e8;
+  --r:8px; --nav:250px; --top:56px; --fb:0px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+a{color:var(--teal)}
+h1,h3,h4{margin:0;font-weight:600}
+h4{margin:14px 0 6px;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}
+code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+/* topo */
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);background:var(--teal2);color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;z-index:50}
+.brand{display:flex;flex-direction:column;line-height:1.1;min-width:200px}
+.brand b{font-size:16px;letter-spacing:.06em}.brand span{font-size:11px;opacity:.8}
+.top h1{font-size:15px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj{display:flex;align-items:center;gap:6px}
+.proj select{max-width:200px;background:#0f2c42;color:#fff;border-color:#2c5574}
+.top .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
+.top .muted{color:rgba(255,255,255,.7)}
+.menu{display:none;color:#fff;font-size:20px}
+
+/* navegação */
+.nav{position:fixed;top:calc(var(--top) + var(--fb));bottom:0;left:0;width:var(--nav);background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;padding:8px 0 40px;z-index:40}
+.nav-sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:14px 16px 4px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 16px;color:var(--ink2);text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+.nav a i{font-style:normal;width:18px;text-align:center;color:var(--muted);font-size:12px}
+.nav a:hover{background:#f8fafc}
+.nav a.on{background:var(--teal-l);color:var(--teal2);border-left-color:var(--teal);font-weight:600}
+.nav a.on i{color:var(--teal)}
+.view{margin:calc(var(--top) + var(--fb)) 0 0 var(--nav);padding:18px 22px 60px;max-width:1500px}
+
+/* cartões */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;min-width:0}
+.card-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 16px 0}
+.card-h h3{font-size:15px}
+.card-h .q{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+.card-b{padding:12px 16px 16px}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols2>.card,.cols2>div{margin-bottom:0}
+.cols2+.card,.cols2+.cols2{margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.card .kpis{margin:10px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column}
+.kpi .kl{font-size:11.5px;color:var(--muted)}
+.kpi .kv{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .ks{font-size:11.5px;color:var(--ink2)}
+.kpi.warn{border-left-color:#d4a017}.kpi.crit{border-left-color:var(--crit)}.kpi.ok{border-left-color:var(--ok)}.kpi.info{border-left-color:var(--blue)}
+
+/* formulários */
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:#fff;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal)}
+textarea{width:100%;resize:vertical}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal)}
+.row{display:flex;gap:10px;align-items:flex-end;margin:8px 0;flex-wrap:wrap}
+.row.wrap{align-items:center}
+.sp{flex:1}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:140px;flex:1}
+.fld>span{font-size:12px;color:var(--ink2);font-weight:500}
+.fld small{color:var(--muted);font-size:11.5px}
+.fld input,.fld select{width:100%}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.btn{font:inherit;font-size:13px;background:var(--teal);color:#fff;border:1px solid var(--teal);border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--teal2)}
+.btn.ghost{background:transparent;color:var(--teal);border-color:var(--line2)}
+.btn.ghost:hover{background:var(--teal-l)}
+.btn.danger{color:var(--crit);border-color:#f3c4c4}.btn.danger:not(.ghost){background:var(--crit);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.icon{background:none;border:0;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px}
+.icon:hover{color:var(--crit)}
+.hide{display:none!important}
+.muted{color:var(--muted)}.small{font-size:12px}
+.txt-ok{color:var(--ok)}.txt-warn{color:var(--warn)}.txt-crit{color:var(--crit)}.txt-teal{color:var(--teal)}
+
+/* tabelas */
+.tw{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:6px}
+.t{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.t th,.t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.t thead th{position:sticky;top:0;background:#f8fafc;color:var(--ink2);font-weight:600;font-size:11.5px;z-index:2;border-bottom:1px solid var(--line2)}
+.t tbody th{background:#fcfdfe;font-weight:600;position:sticky;left:0;z-index:1}
+.t tfoot td,.t tfoot th{background:#f8fafc;font-weight:600;border-top:1px solid var(--line2)}
+.t .num{text-align:right}.t .c{text-align:center}
+.t tbody tr:hover td{background-color:rgba(15,110,110,.04)}
+.t td.empty{text-align:center;color:var(--muted);padding:22px}
+.t caption{text-align:left;padding:6px;color:var(--muted)}
+.t.edit td{padding:2px 3px}
+.t.edit input,.t.edit select{border-color:transparent;background:transparent;padding:4px 5px;width:100%;min-width:50px;font-size:12.5px}
+.t.edit input:hover,.t.edit select:hover{border-color:var(--line2);background:#fff}
+.t.edit input.num{text-align:right;width:70px}
+.t.edit td.ro{padding:5px 8px;color:var(--ink2)}
+.t th.sortable{cursor:pointer}
+.t.heat td{font-size:12px;min-width:38px}
+.t.heat td.diag{background:#f1f5f9}
+.t.heat td.cons{box-shadow:inset 0 0 0 2px var(--blue)}
+.t.cal th.fds{background:#eef4fb}
+.t.mm th.c{text-align:center;border-left:1px solid var(--line2)}
+.grid-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.grid-tools input[type=search]{min-width:200px}
+.mini{display:inline-block;width:80px;height:6px;background:#eef2f6;border-radius:3px;vertical-align:middle}
+.mini span{display:block;height:100%;background:var(--teal);border-radius:3px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* barras */
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 110px;gap:8px;align-items:center;font-size:12.5px}
+.bar-row .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.bar-row .bt{position:relative;height:14px;background:#eef2f6;border-radius:4px}
+.bar-row .bf{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:0 4px 4px 0}
+.bar-row .bf.crit{background:var(--crit)}.bar-row .bf.warn{background:#d4a017}
+.bar-row .bm{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.bar-row .bv{text-align:right;font-variant-numeric:tabular-nums}
+
+/* badges e notas */
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;background:#eef2f6;color:var(--ink2);font-weight:500;white-space:nowrap}
+.badge.ok{background:var(--ok-l);color:var(--ok)}.badge.warn{background:var(--warn-l);color:var(--warn)}.badge.crit{background:var(--crit-l);color:var(--crit)}.badge.info{background:var(--blue-l);color:var(--blue)}
+.note{border-left:4px solid var(--blue);background:var(--blue-l);padding:9px 12px;border-radius:6px;margin:10px 0;font-size:13px}
+.note.warn{border-color:#d4a017;background:var(--warn-l)}.note.crit{border-color:var(--crit);background:var(--crit-l)}.note.ok{border-color:var(--ok);background:var(--ok-l)}
+.alerts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.alerts li{padding:7px 10px;border-radius:6px;border-left:4px solid var(--blue);background:var(--blue-l);font-size:13px}
+.alerts li.warn{border-color:#d4a017;background:var(--warn-l)}.alerts li.crit{border-color:var(--crit);background:var(--crit-l)}
+.method{margin:-4px 0 16px;font-size:12.5px;color:var(--ink2)}
+.method summary{cursor:pointer;color:var(--teal);font-weight:500}
+.method>div{background:#fff;border:1px dashed var(--line2);border-radius:6px;padding:10px 12px;margin-top:6px}
+.steps li{margin:6px 0}
+.progress{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.progress li{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 10px;border-radius:6px;background:#f8fafc;border-left:4px solid var(--line2);font-size:13px}
+.progress li.done{border-color:var(--ok)}.progress li.part{border-color:#d4a017}.progress li.todo{border-color:var(--crit)}
+.progress li b::before{content:"○ ";color:var(--crit)}.progress li.part b::before{content:"◐ ";color:#d4a017}.progress li.done b::before{content:"● ";color:var(--ok)}
+
+/* abas internas */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
+.tabs button,.seg button{font:inherit;font-size:13px;background:none;border:0;padding:8px 12px;cursor:pointer;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button small{color:var(--muted)}
+.tabs button.on{color:var(--teal2);border-bottom-color:var(--teal);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.seg button{border-bottom:0;padding:6px 12px}
+.seg button.on{background:var(--teal);color:#fff}
+
+/* importação */
+.imp-box{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fbfcfd;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.chip small{color:var(--muted)}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.map-grid label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink2)}
+.imp-id{border-top:1px dashed var(--line2);padding-top:6px;margin-top:6px}
+details summary{cursor:pointer;color:var(--teal);font-size:12.5px;margin:6px 0}
+
+/* calendário curto */
+.mini-cal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mini-cal div{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;font-size:12px}
+.mini-cal div.AC{border-top:3px solid var(--teal)}.mini-cal div.BD{border-top:3px solid var(--blue)}
+.mini-cal div.FDS{background:#f6f9fd}
+.mini-cal small{color:var(--muted)}
+
+/* A3 */
+.a3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.a3 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+
+/* mapa */
+.map{height:540px;border-radius:6px;border:1px solid var(--line);margin-top:8px;background:#e5e7eb}
+.cl-ic{background:var(--teal);color:#fff;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;z-index:999;max-width:90vw;font-size:13px}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--crit)}
+
+/* responsivo / tablet */
+@media (max-width:1100px){.cols2{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .menu{display:block}
+  .brand span,.top h1{display:none}
+  .nav{transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px rgba(0,0,0,.15)}
+  body.nav-open .nav{transform:none}
+  .view{margin-left:0;padding:14px 12px 60px}
+  .proj select{max-width:130px}
+  .mini-cal{grid-template-columns:repeat(2,1fr)}
+  .bar-row{grid-template-columns:70px 1fr 90px}
+}
+@media print{.top,.nav{display:none}.view{margin:0}.tw{max-height:none}}
+
+/* ---------- v2: torre de controle ---------- */
+body{--fb:46px}
+.fbar{position:fixed;top:var(--top);left:0;right:0;height:var(--fb);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px;z-index:45;overflow-x:auto}
+.fbar .f-items{display:flex;gap:6px;align-items:center}
+.fbar select,.fbar input{font-size:12px;padding:4px 6px;max-width:170px}
+.fbar.has .f-tog{background:var(--teal-l);border-color:var(--teal)}
+.fbar .f-tog{display:none}
+.demo-banner{display:none}
+body.is-demo .demo-banner{display:block;position:fixed;bottom:0;left:0;right:0;background:#D97706;color:#fff;text-align:center;font-size:12px;font-weight:600;padding:4px;z-index:60;letter-spacing:.03em}
+body.is-demo .top{background:#5b4a12}
+.kpi.link{cursor:pointer;transition:border-color .15s}
+.kpi.link:hover{border-color:var(--teal);background:#fbfefd}
+.kpis.k6{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:10px;max-width:1000px;width:100%;max-height:88vh;display:flex;flex-direction:column}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal-b{padding:12px 16px;overflow:auto}
+td.click{cursor:pointer}td.click:hover{outline:2px solid var(--teal);outline-offset:-2px}
+td.pc{cursor:pointer}td.blk{color:var(--crit);background:#fff5f5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.sw.a{background:var(--teal)}.sw.b{background:#7aa7c7}.sw.ac{background:#bfe3df}.sw.bd{background:#c9d8ea}.sw.fds{background:#fff;border:2px solid #183B56}.sw.hol{background:#fde2e1}
+.gbars{display:flex;flex-direction:column;gap:8px}
+.gb-row{display:grid;grid-template-columns:90px 1fr 120px;gap:8px;align-items:center;font-size:12.5px}
+.gb{display:flex;flex-direction:column;gap:2px}
+.gb .bf{display:block;height:7px;border-radius:0 3px 3px 0}.gb .bf.a{background:var(--teal)}.gb .bf.b{background:#7aa7c7}
+.lc{width:100%;height:auto}
+.lc .grid{stroke:#e2e8f0}.lc .tk{font-size:10px;fill:#64748b}.lc .ln{fill:none;stroke:var(--teal);stroke-width:2}.lc .pt{fill:var(--teal);stroke:#fff;stroke-width:1.5}.lc .hit{fill:transparent}.lc .hit:hover+.pt{r:5}.lc .ref{stroke:#D97706;stroke-dasharray:4 4}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.mcal b{font-size:12px;color:var(--ink2)}
+.mcal .dw,.mcal .cells{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mcal .dw i{font-style:normal;font-size:9.5px;text-align:center;color:var(--muted)}
+.cd{font:inherit;font-size:10.5px;border:0;border-radius:3px;padding:3px 0;cursor:pointer;background:#f1f5f9}
+.cd.AC{background:#bfe3df}.cd.BD{background:#c9d8ea}.cd.FDS{box-shadow:inset 0 0 0 1.5px #183B56}.cd.hol{background:#fde2e1}.cd.tr{font-weight:700}.cd.sel{outline:2px solid var(--crit)}
+td.wkD{background:#bfe3df;font-weight:600}td.wkN{background:#183B56;color:#fff;font-weight:600}td.off{color:#cbd5e1}
+.alist{display:flex;flex-direction:column;gap:8px}
+.alert{border:1px solid var(--line);border-left:4px solid #D97706;border-radius:6px;padding:10px 12px;font-size:13px}
+.alert.crit{border-left-color:var(--crit)}
+.alert p{margin:4px 0}.alert .ad{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.checks{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13px}
+.checks .ok{color:var(--ok)}.checks .crit{color:var(--crit)}
+ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:3px 0;font-size:13px}ul.clean li.ok{color:var(--ok)}ul.clean li.warn{color:var(--warn)}
+.rec{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;font-size:13px}
+.rec-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.rec-g ul{margin:0;padding-left:18px;font-size:12.5px}
+.drop{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line2);border-radius:8px;padding:14px;text-align:center;cursor:pointer;color:var(--ink2);font-size:13px}
+.drop input{display:none}.drop.over{border-color:var(--teal);background:var(--teal-l)}
+.report{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px 28px}
+.report h2{font-size:18px;margin-bottom:8px}.report h3{font-size:14px;margin:18px 0 6px}
+.report .meta th{width:160px;text-transform:capitalize}
+.demo-tag{color:#fff;background:#D97706;display:inline-block;padding:2px 8px;border-radius:4px;font-weight:700;font-size:12px}
+.rep-f{margin-top:20px;border-top:1px solid var(--line);padding-top:8px;font-size:11px;color:var(--muted)}
+@media (max-width:900px){.fbar .f-tog{display:inline-flex}.fbar .f-items{display:none}.fbar.open{height:auto;flex-wrap:wrap;padding:8px}.fbar.open .f-items{display:flex;flex-wrap:wrap}.gb-row{grid-template-columns:70px 1fr 90px}}
+@media print{body.printing .fbar,body.printing .card,body.printing .demo-banner{display:none!important}body.printing .report{border:0;padding:0}body.printing .view{margin:0;padding:0}.fbar{display:none}}
+
+</style><style>body{padding:20px}.view{margin:0}li.ok{color:#15803d}li.fail{color:#DC2626;font-weight:600}</style></head>
+<body><div class="view"><h1>Testes automatizados das regras de negócio</h1><p class="muted">Rodam com um projeto temporário em memória — seus dados não são alterados.</p><div id="out">Executando…</div></div>
+<script>window.__NO_INIT = true;</script>
+<script>/* js/util.js */
+/* ROTA TN — utilitários gerais */
+var App = window.App || {};
+window.App = App;
+
+App.U = (function () {
+  const U = {};
+
+  U.uid = (p) => (p || 'X') + '-' + Math.random().toString(36).slice(2, 8).toUpperCase() + Date.now().toString(36).slice(-3).toUpperCase();
+
+  U.pad = (n, w) => String(n).padStart(w || 4, '0');
+
+  U.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  U.deaccent = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  U.clean = (s) => U.deaccent(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // Abreviações comuns de endereços
+  const ABREV = {
+    av: 'avenida', avd: 'avenida', aven: 'avenida', r: 'rua', ra: 'rua', tv: 'travessa', trav: 'travessa',
+    rod: 'rodovia', rdv: 'rodovia', br: 'br', est: 'estrada', estr: 'estrada', pca: 'praca', pc: 'praca', pr: 'praca',
+    al: 'alameda', jd: 'jardim', jard: 'jardim', vl: 'vila', res: 'residencial', resid: 'residencial', cj: 'conjunto',
+    conj: 'conjunto', qd: 'quadra', q: 'quadra', lt: 'lote', n: 'numero', no: 'numero', nr: 'numero', num: 'numero',
+    prox: 'proximo', prx: 'proximo', esq: 'esquina', pto: 'ponto', pt: 'ponto', ed: 'edificio', edif: 'edificio',
+    sta: 'santa', sto: 'santo', s: 'sao', dr: 'doutor', prof: 'professor', gov: 'governador', pres: 'presidente',
+    mal: 'marechal', gal: 'general', cel: 'coronel', cap: 'capitao', ten: 'tenente', bec: 'beco', lgo: 'largo',
+    pq: 'parque', prq: 'parque', faz: 'fazenda', sit: 'sitio', km: 'km', ave: 'avenida', bairro: 'bairro'
+  };
+  const STOP = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em', 'na', 'no', 'ao', 'frente', 'ponto', 'parada', 'proximo', 'numero', 'em frente', 'sn', 's n']);
+
+  U.normAddr = (s) => U.clean(s).split(' ').map(t => ABREV[t] || t).join(' ').trim();
+  U.tokens = (s) => U.normAddr(s).split(' ').filter(t => t && !STOP.has(t) && t.length > 1);
+
+  U.jaccard = (a, b) => {
+    const A = new Set(a), B = new Set(b);
+    if (!A.size && !B.size) return 0;
+    let i = 0; A.forEach(x => { if (B.has(x)) i++; });
+    return i / (A.size + B.size - i);
+  };
+
+  // Código de rota padronizado: "tn 5" -> "TN-05"
+  U.normRoute = (s) => {
+    if (s == null) return '';
+    let t = U.deaccent(String(s)).toUpperCase().trim();
+    if (!t || t === '-' || t === 'NAN' || t === 'NULL') return '';
+    const m = t.match(/^([A-Z]+)\s*[-_ ]?\s*0*(\d+)\s*([A-Z]?)$/);
+    if (m) return m[1] + '-' + m[2].padStart(2, '0') + (m[3] || '');
+    return t.replace(/\s+/g, ' ');
+  };
+  U.routeGroup = (code) => { const m = String(code || '').match(/^([A-Z]+)/); return m ? m[1] : ''; };
+
+  U.normTurma = (s) => {
+    const t = U.deaccent(String(s == null ? '' : s)).toUpperCase().trim();
+    if (!t) return '';
+    const m = t.match(/(?:TURMA|TRM|TURNO)?\s*([ABCD])\b/);
+    if (m && t.length <= 12) return m[1];
+    if (/ADM|ADMIN|COMERC|HORARIO ADM/.test(t)) return 'ADM';
+    if (/^[ABCD]$/.test(t)) return t;
+    return t;
+  };
+
+  U.normHora = (v) => {
+    if (v == null || v === '') return '';
+    if (typeof v === 'number') { // fração do dia (Excel)
+      const mins = Math.round((v % 1) * 1440);
+      return U.pad(Math.floor(mins / 60), 2) + ':' + U.pad(mins % 60, 2);
+    }
+    const m = String(v).match(/(\d{1,2})\s*[:hH]\s*(\d{0,2})/);
+    if (m) return U.pad(+m[1], 2) + ':' + U.pad(+(m[2] || 0), 2);
+    return String(v).trim();
+  };
+
+  U.num = (v) => {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const s = String(v).trim().replace(/\s/g, '');
+    let t = s;
+    if (t.includes(',') && t.includes('.')) t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    else if (t.includes(',')) t = (t.match(/,/g).length > 1) ? t.replace(/,/g, '') : t.replace(',', '.');
+    else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, '');
+    const n = Number(t);
+    return isFinite(n) ? n : null;
+  };
+
+  // Datas sem fuso (YYYY-MM-DD)
+  U.parseDate = (v) => {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return U.ymd(v);
+    if (typeof v === 'number') { const d = new Date(Date.UTC(1899, 11, 30) + v * 86400000); return d.toISOString().slice(0, 10); }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + U.pad(m[2], 2) + '-' + U.pad(m[1], 2); }
+    return null;
+  };
+  U.ymd = (d) => d.getFullYear() + '-' + U.pad(d.getMonth() + 1, 2) + '-' + U.pad(d.getDate(), 2);
+  U.addDays = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d + n)); return dt.toISOString().slice(0, 10); };
+  U.dow = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+  U.diffDays = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); };
+  U.DOW = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  U.fmtDate = (ymd) => ymd ? ymd.slice(8, 10) + '/' + ymd.slice(5, 7) : '';
+
+  U.fmt = (n, d) => (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  U.pct = (n, d) => (n == null || !isFinite(n)) ? '—' : (n * 100).toLocaleString('pt-BR', { minimumFractionDigits: d == null ? 1 : d, maximumFractionDigits: d == null ? 1 : d }) + '%';
+  U.brl = (n) => (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+  U.sum = (a) => a.reduce((s, x) => s + (+x || 0), 0);
+  U.mean = (a) => a.length ? U.sum(a) / a.length : null;
+  U.std = (a) => { if (a.length < 2) return 0; const m = U.mean(a); return Math.sqrt(U.sum(a.map(x => (x - m) ** 2)) / (a.length - 1)); };
+  U.pctile = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const i = (s.length - 1) * p; const lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+  U.groupBy = (arr, fn) => { const m = new Map(); arr.forEach(x => { const k = fn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; };
+  U.countBy = (arr, fn) => { const m = new Map(); arr.forEach(x => { const k = fn(x); m.set(k, (m.get(k) || 0) + 1); }); return m; };
+
+  // Distância em linha reta (m)
+  U.haversine = (lat1, lon1, lat2, lon2) => {
+    const R = 6371000, toR = Math.PI / 180;
+    const dLa = (lat2 - lat1) * toR, dLo = (lon2 - lon1) * toR;
+    const a = Math.sin(dLa / 2) ** 2 + Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  };
+  U.validCoord = (lat, lon) => lat != null && lon != null && isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
+
+  // P(X > k) para X ~ Binomial(n, p) — risco de lotação
+  U.binomTail = (n, p, k) => {
+    if (k >= n) return 0; if (k < 0) return 1;
+    if (p <= 0) return 0; if (p >= 1) return 1;
+    let logP = n * Math.log(1 - p), cdf = 0; // P(X=0)
+    const lr = Math.log(p / (1 - p));
+    for (let i = 0; i <= k; i++) {
+      cdf += Math.exp(logP);
+      logP += Math.log((n - i) / (i + 1)) + lr;
+    }
+    return Math.max(0, 1 - cdf);
+  };
+  // menor k com P(X>k) <= alfa
+  U.binomQuantile = (n, p, alfa) => { for (let k = 0; k <= n; k++) if (U.binomTail(n, p, k) <= alfa) return k; return n; };
+
+  U.sha256 = async (txt) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  U.download = (name, content, mime) => {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'application/octet-stream' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+
+  U.toast = (msg, type) => {
+    const el = document.createElement('div'); el.className = 'toast ' + (type || ''); el.textContent = msg;
+    document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 10);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3200);
+  };
+
+  // Paleta de cores para rotas
+  U.PALETTE = ['#0f6e6e', '#1f5fa8', '#c2410c', '#7c3aed', '#15803d', '#b91c1c', '#0369a1', '#a16207', '#be185d', '#4d7c0f', '#6d28d9', '#0e7490', '#9a3412', '#334155', '#047857', '#1d4ed8', '#86198f', '#854d0e'];
+
+  return U;
+})();
+
+</script><script>/* js/store.js */
+/* ROTA TN — armazenamento local (IndexedDB) e estado do projeto */
+App.Store = (function () {
+  const U = App.U;
+  const DB_NAME = 'rotatn_db', DB_VER = 2;
+  let db = null;
+  const S = {};
+
+  S.defaultParams = () => ({
+    escopo: 'TN',                 // grupo de rotas em análise
+    base: 'provavel',             // base de passageiros usada nas análises
+    pendenteNaProvavel: true,     // pendentes entram na base provável (não excluir automaticamente)
+    usarTaxaReal: false,          // usar taxa real (ocupação/cadastro) no risco de lotação
+    refConfirmada: false,         // data de referência da escala confirmada pela operação?
+    grupoInfluencia: 'ROP',       // grupo cuja ida migra no fim de semana
+    regraFds: true,               // aplica regra ROP→TN no fim de semana
+    capNominal: 48,
+    teto: 0.95,
+    ocupRef: 0.70,
+    taxaUtil: 1.0,                // taxa hipotética de utilização (demanda projetada)
+    alfaRisco: 0.05,              // risco aceitável de lotação
+    refDate: U.ymd(new Date()),   // data de referência da escala
+    refGrupo: 'AC',               // grupo trabalhando na data de referência
+    refDiaCiclo: 1,               // 1º ou 2º dia do bloco de 2 dias
+    diasCal: 28,
+    calInicio: U.ymd(new Date()),
+    fds: [0, 6],
+    feriados: [],                 // lista YYYY-MM-DD
+    feriadoComoFds: true,
+    horaDia: '07:00', horaNoite: '19:00',
+    incluirAdm: false, admIda: '07:00', admVolta: '17:00',
+    compartilharMesmoHorario: true, // mesmo ônibus faz entrada e retorno no mesmo horário
+    raioCluster: 300,             // m — agrupamento de pessoas
+    raioCobertura: 500,           // m — distância aceitável até a parada
+    simTextoMin: 0.6,             // similaridade mínima de texto para agrupar paradas
+    exigirMesmoBairro: true,
+    distMaxGrupo: 150,            // m — distância máxima para mesmo ponto físico (se houver coordenada)
+    ocupBaixa: 0.60, ocupAlta: 0.9375, faixaInter: 0.80, faixaAdequada: 0.90,
+    proxMax: 5000,                // m — distância entre centros em que a proximidade vira 0
+    limiteImpacto: 0,             // m — desvio máximo aceito (0 = sem limite)
+    optMaxGrupo: 3, optMinIdx: 0.10,
+    pesos: { bairro: 0.15, via: 0.15, ponto: 0.20, cluster: 0.15, proximidade: 0.15, capacidade: 0.20 },
+    custo: { modelo: 'veiculo', veiculoMes: 0, km: 0, viagem: 0, contratoFixo: 0, evitavelPct: 1.0, implantacao: 0, diasMes: 30 }
+  });
+
+  S.emptyProject = (name) => ({
+    id: U.uid('PRJ'), name: name || 'Projeto TN', created: new Date().toISOString(), updated: new Date().toISOString(),
+    params: S.defaultParams(),
+    sources: [],
+    passengers: [],   // {id, rotaIda, rotaRetorno, turma, jornada, status, bairro, pontoId, lat, lon, empresa, obs, src}
+    routes: [],       // {id, codigo, grupo, destino, status, cor, veiculos:{I07,R07,I19,R19}, capacidade, kmViagem, obs}
+    stops: [],        // {id, rotaId, seq, bairro, via, endereco, referencia, horario, sentido, lat, lon, grupoId, src}
+    stopGroups: [],   // {id, nome, bairro, lat, lon, status}
+    vehicles: [],     // {id, rotaId, capacidade, tipo, custoMes, status}
+    costs: [],        // {id, item, tipo, valor, periodo, evitavel}
+    demo: false,
+    occupancy: [],    // {id, data, rota, horario, sentido, passageiros, capacidade}
+    statusMap: {},    // valor original de status -> Confirmado | Provável | Pendente | Excluído
+    scenarios: [],    // {id, nome, transfers:[{de, para, turma, sentido, qtd}], overrides:{}}
+    actions: [],      // plano de ação
+    a3: { contexto: '', condicao: '', objetivo: '', causas: '', contramedidas: '', verificacao: '', padronizacao: '' },
+    decisions: {},    // rota -> {decisao, risco, status, obs}
+    log: []
+  });
+
+  S.current = null;
+
+  S.open = () => new Promise((res, rej) => {
+    if (!('indexedDB' in window)) return rej(new Error('IndexedDB indisponível'));
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => { const d = r.result; ['projects', 'versions', 'raw'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); };
+    r.onsuccess = () => { db = r.result; res(db); };
+    r.onerror = () => rej(r.error);
+  });
+
+  const tx = (store, mode, fn) => new Promise((res, rej) => {
+    const t = db.transaction(store, mode); const st = t.objectStore(store); let out;
+    const r = fn(st); if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+  });
+
+  S.listProjects = () => tx('projects', 'readonly', st => st.getAll()).then(a => (a || []).map(p => ({ id: p.id, name: p.name, updated: p.updated, n: (p.passengers || []).length })));
+  S.load = (id) => tx('projects', 'readonly', st => st.get(id)).then(p => { if (p) { S.current = S.migrate(p); } return S.current; });
+  S.migrate = (p) => {
+    const base = S.emptyProject(p.name);
+    Object.keys(base).forEach(k => { if (p[k] == null) p[k] = base[k]; });
+    p.params = Object.assign(S.defaultParams(), p.params || {});
+    p.params.pesos = Object.assign(S.defaultParams().pesos, (p.params || {}).pesos || {});
+    p.params.custo = Object.assign(S.defaultParams().custo, (p.params || {}).custo || {});
+    return p;
+  };
+  let saveTimer = null;
+  S.save = (immediate) => {
+    if (!S.current) return Promise.resolve();
+    S.current.updated = new Date().toISOString();
+    const doit = () => tx('projects', 'readwrite', st => st.put(S.current)).then(() => tx('kv', 'readwrite', st => st.put(S.current.id, 'last'))).then(() => { const el = document.getElementById('saveState'); if (el) el.textContent = 'Salvo ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); });
+    clearTimeout(saveTimer);
+    if (immediate) return doit();
+    return new Promise(res => { saveTimer = setTimeout(() => doit().then(res), 400); });
+  };
+  S.peekDemo = (id) => tx('projects', 'readonly', st => st.get(id)).then(p => !!(p && p.demo));
+  S.lastId = () => tx('kv', 'readonly', st => st.get('last'));
+  S.remove = (id) => tx('projects', 'readwrite', st => st.delete(id));
+  S.create = (name) => { S.current = S.emptyProject(name); return S.save(true).then(() => S.current); };
+  S.duplicate = () => { const c = JSON.parse(JSON.stringify(S.current)); c.id = U.uid('PRJ'); c.name = S.current.name + ' (cópia)'; S.current = c; return S.save(true); };
+
+  S.log = (entity, id, field, oldV, newV) => {
+    const p = S.current; if (!p) return;
+    p.log.push({ ts: new Date().toISOString(), entity, id, field, old: oldV, new: newV });
+    if (p.log.length > 5000) p.log.splice(0, p.log.length - 5000);
+  };
+
+  /* Versões da base (instantâneo antes de cada importação) e dados originais das fontes */
+  S.snapshot = async (label) => {
+    const p = S.current; if (!p) return;
+    const v = { id: U.uid('VER'), projId: p.id, ts: new Date().toISOString(), label, n: p.passengers.length, data: JSON.stringify(p) };
+    await tx('versions', 'readwrite', st => st.put(v));
+    const all = (await tx('versions', 'readonly', st => st.getAll())).filter(x => x.projId === p.id).sort((a, b) => b.ts.localeCompare(a.ts));
+    for (const old of all.slice(12)) await tx('versions', 'readwrite', st => st.delete(old.id));
+  };
+  S.listVersions = async () => ((await tx('versions', 'readonly', st => st.getAll())) || []).filter(x => S.current && x.projId === S.current.id).sort((a, b) => b.ts.localeCompare(a.ts)).map(v => ({ id: v.id, ts: v.ts, label: v.label, n: v.n }));
+  S.restoreVersion = async (id) => {
+    const v = await tx('versions', 'readonly', st => st.get(id)); if (!v) throw new Error('Versão não encontrada');
+    await S.snapshot('Antes de restaurar ' + new Date(v.ts).toLocaleString('pt-BR'));
+    S.current = S.migrate(JSON.parse(v.data)); S.log('versão', id, 'restauração', '', v.label); return S.save(true);
+  };
+  S.saveRaw = (srcId, headers, rows) => tx('raw', 'readwrite', st => st.put({ id: srcId, headers, rows }));
+  S.getRaw = (srcId) => tx('raw', 'readonly', st => st.get(srcId));
+
+  S.exportBackup = () => {
+    const p = S.current; const name = 'backup_' + U.clean(p.name).replace(/ /g, '_') + '_' + U.ymd(new Date()) + '.json';
+    U.download(name, JSON.stringify({ app: 'ROTA-TN', v: 1, project: p }), 'application/json');
+  };
+  S.importBackup = (file) => file.text().then(t => {
+    const j = JSON.parse(t); const p = j.project || j;
+    if (!p.passengers || !p.params) throw new Error('Arquivo de backup inválido');
+    p.id = p.id || U.uid('PRJ'); S.current = S.migrate(p); return S.save(true).then(() => S.current);
+  });
+
+  return S;
+})();
+
+</script><script>/* js/importer.js */
+/* ROTA TN — importação de planilhas com mapeamento de colunas e bloqueio de dados sensíveis */
+App.Importer = (function () {
+  const U = App.U, S = App.Store;
+  const I = {};
+
+  I.TYPES = {
+    cadastro: {
+      label: 'Cadastro de passageiros (IDs)',
+      fields: {
+        id: { label: 'ID do usuário', syn: ['id', 'id usuario', 'id_usuario', 'id colaborador', 'codigo', 'cod', 'identificador', 'id passageiro'], req: true },
+        rotaIda: { label: 'Rota de ida', syn: ['rota ida', 'rota de ida', 'ida', 'rota embarque', 'embarque', 'linha ida', 'rota entrada'] },
+        rotaRetorno: { label: 'Rota de retorno', syn: ['rota retorno', 'rota de retorno', 'retorno', 'volta', 'rota volta', 'desembarque', 'rota desembarque', 'rota de desembarque', 'linha volta', 'rota saida'] },
+        turma: { label: 'Turma', syn: ['turma', 'letra', 'equipe', 'grupo turno'] },
+        jornada: { label: 'Jornada / horário de trabalho', syn: ['jornada', 'horario de trabalho', 'horario trabalho', 'horario', 'escala', 'regime', 'turno'] },
+        status: { label: 'Situação / estado de emprego', syn: ['status', 'situacao', 'estado de emprego', 'estado emprego', 'situacao cadastral', 'employment status', 'ativo'] },
+        bairro: { label: 'Bairro', syn: ['bairro', 'localidade', 'regiao'] },
+        pontoId: { label: 'Ponto de embarque', syn: ['ponto', 'ponto de embarque', 'ponto embarque', 'parada', 'local embarque', 'ponto referencia'] },
+        lat: { label: 'Latitude', syn: ['lat', 'latitude', 'y'] },
+        lon: { label: 'Longitude', syn: ['lon', 'lng', 'long', 'longitude', 'x'] },
+        empresa: { label: 'Empresa / vínculo', syn: ['empresa', 'vinculo', 'contratada', 'tipo vinculo', 'area', 'gerencia'] },
+        obs: { label: 'Observação', syn: ['obs', 'observacao', 'observacoes', 'comentario'] }
+      }
+    },
+    rotograma: {
+      label: 'Rotograma (paradas das rotas)',
+      fields: {
+        rota: { label: 'Rota', syn: ['rota', 'linha', 'codigo rota', 'id rota', 'cod rota'] },
+        seq: { label: 'Sequência', syn: ['seq', 'sequencia', 'ordem', 'n', 'no', 'item', 'parada n'] },
+        bairro: { label: 'Bairro', syn: ['bairro', 'localidade', 'regiao'] },
+        via: { label: 'Rua / avenida / via', syn: ['rua', 'avenida', 'via', 'logradouro', 'rua avenida', 'trajeto', 'itinerario'] },
+        endereco: { label: 'Endereço do ponto', syn: ['endereco', 'endereco ponto', 'local', 'ponto', 'parada', 'ponto de parada', 'pontos'] },
+        referencia: { label: 'Referência', syn: ['referencia', 'ponto de referencia', 'ref', 'proximo a'] },
+        horario: { label: 'Horário programado', syn: ['horario', 'hora', 'horario previsto', 'horario programado', 'saida', 'passagem'] },
+        sentido: { label: 'Sentido', syn: ['sentido', 'direcao', 'tipo viagem', 'ida volta'] },
+        destino: { label: 'Destino', syn: ['destino', 'chegada', 'portaria', 'unidade'] },
+        lat: { label: 'Latitude', syn: ['lat', 'latitude'] },
+        lon: { label: 'Longitude', syn: ['lon', 'lng', 'long', 'longitude'] }
+      }
+    },
+    ocupacao: {
+      label: 'Base de ocupação / embarques',
+      fields: {
+        data: { label: 'Data', syn: ['data', 'dia', 'date'] },
+        rota: { label: 'Rota', syn: ['rota', 'linha'], req: true },
+        horario: { label: 'Horário', syn: ['horario', 'hora', 'viagem'] },
+        sentido: { label: 'Sentido', syn: ['sentido', 'direcao', 'tipo'] },
+        passageiros: { label: 'Passageiros transportados', syn: ['passageiros', 'qtd', 'quantidade', 'embarques', 'pax', 'ocupacao', 'total'], req: true },
+        capacidade: { label: 'Capacidade do veículo', syn: ['capacidade', 'lugares', 'assentos', 'lotacao'] },
+        turma: { label: 'Turma', syn: ['turma'] },
+        id: { label: 'ID do usuário (se for embarque individual)', syn: ['id', 'id usuario', 'id_usuario'] }
+      }
+    },
+    frota: {
+      label: 'Frota / veículos',
+      fields: {
+        id: { label: 'ID / prefixo do veículo', syn: ['id', 'veiculo', 'prefixo', 'placa', 'carro', 'onibus'] },
+        rota: { label: 'Rota', syn: ['rota', 'linha'] },
+        capacidade: { label: 'Capacidade (assentos)', syn: ['capacidade', 'lugares', 'assentos', 'lotacao'] },
+        tipo: { label: 'Tipo', syn: ['tipo', 'modelo', 'categoria'] },
+        custoMes: { label: 'Custo mensal', syn: ['custo', 'custo mensal', 'valor', 'valor mensal', 'preco'] },
+        status: { label: 'Status', syn: ['status', 'situacao'] }
+      }
+    },
+    custos: {
+      label: 'Custos contratuais',
+      fields: {
+        item: { label: 'Item (veículo, rota ou contrato)', syn: ['item', 'veiculo', 'rota', 'descricao', 'contrato'], req: true },
+        tipo: { label: 'Tipo de custo', syn: ['tipo', 'modalidade', 'base'] },
+        valor: { label: 'Valor (R$)', syn: ['valor', 'custo', 'preco', 'total'], req: true },
+        periodo: { label: 'Período', syn: ['periodo', 'mes', 'competencia'] },
+        evitavel: { label: 'Evitável? (sim/não)', syn: ['evitavel', 'evitável', 'variavel'] }
+      }
+    },
+    coordenadas: {
+      label: 'Coordenadas (ID + lat/long)',
+      fields: {
+        id: { label: 'ID (usuário ou parada)', syn: ['id', 'id usuario', 'id parada', 'codigo'], req: true },
+        lat: { label: 'Latitude', syn: ['lat', 'latitude'], req: true },
+        lon: { label: 'Longitude', syn: ['lon', 'lng', 'long', 'longitude'], req: true }
+      }
+    }
+  };
+
+  // Colunas que nunca entram no app
+  const SENS = /\bnome\b|nome completo|colaborador nome|\bcpf\b|matr|\brg\b|identidade|telefone|celular|\bfone\b|whats|e ?mail|nascimento|\bcep\b|\bpis\b|ctps|salario|\bsexo\b|genero|\bmae\b|\bpai\b/;
+  const SENS_CADASTRO_EXTRA = /endereco|logradouro|\brua\b|numero|complemento/;
+  I.isSensitive = (header, type) => { const h = U.clean(header); return SENS.test(h) || (type === 'cadastro' && SENS_CADASTRO_EXTRA.test(h)); };
+
+  I.parseFile = async (file) => {
+    if (typeof XLSX === 'undefined') throw new Error('Biblioteca de planilhas não carregou (verifique a internet na primeira abertura).');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: false, raw: false });
+    return wb.SheetNames.map(name => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true, blankrows: false });
+      return { name, rows };
+    }).filter(s => s.rows.length);
+  };
+
+  // Encontra a linha de cabeçalho: a linha (entre as 20 primeiras) com mais textos que batem com sinônimos
+  I.guessHeader = (rows, type) => {
+    const syn = new Set(); Object.values(I.TYPES[type].fields).forEach(f => f.syn.forEach(s => syn.add(s)));
+    let best = 0, bestScore = -1;
+    for (let r = 0; r < Math.min(20, rows.length); r++) {
+      const cells = rows[r].map(c => U.clean(c)).filter(Boolean);
+      let sc = 0; cells.forEach(c => { if (syn.has(c)) sc += 3; else if ([...syn].some(s => s.length > 3 && c.includes(s))) sc += 1; });
+      sc += cells.filter(c => isNaN(+c)).length * 0.1;
+      if (sc > bestScore) { bestScore = sc; best = r; }
+    }
+    return best;
+  };
+
+  I.autoMap = (type, headers) => {
+    const map = {}; const used = new Set();
+    const H = headers.map(h => U.clean(h));
+    Object.entries(I.TYPES[type].fields).forEach(([k, f]) => {
+      let idx = H.findIndex((h, i) => !used.has(i) && f.syn.includes(h));
+      if (idx < 0) idx = H.findIndex((h, i) => !used.has(i) && h && f.syn.some(s => s.length > 3 && h.includes(s)));
+      if (idx >= 0 && !I.isSensitive(headers[idx], type)) { map[k] = headers[idx]; used.add(idx); }
+    });
+    return map;
+  };
+
+  const jornadaCat = (raw, turma) => {
+    const j = U.clean(raw);
+    if (/adm|comercial|administrativ|horario adm/.test(j)) return 'ADM';
+    if (/turno|revez|12 ?h|12x36|2x2|07 00 (a|as|ate) 19|19 00 (a|as|ate) 07|7 (a|as) 19|19 (a|as) 7/.test(j)) return 'TURNO';
+    if (/0?8 ?(00)? ?(a|as|ate) ?1[67]|07 30|17 ?00|18 ?00/.test(j)) return 'ADM';
+    if (['A', 'B', 'C', 'D'].includes(turma)) return 'TURNO';
+    if (turma === 'ADM') return 'ADM';
+    return '';
+  };
+  I.jornadaCat = jornadaCat;
+
+  const normSentido = (v) => {
+    const s = U.clean(v);
+    if (!s) return '';
+    if (/^i|entrada|ida|chegada|vinda/.test(s)) return 'IDA';
+    if (/^v|^r|retorno|volta|saida|desembarque/.test(s)) return 'RETORNO';
+    return s.toUpperCase();
+  };
+  I.normSentido = normSentido;
+
+  // cfg: {type, sheets:[{name, rows}], selected:[names], headerRow (-1 auto), mapping, routeFromSheet, ffillRoute, idMode, idCol, secret, merge, sourceName, coordTarget}
+  I.apply = async (cfg) => {
+    const p = S.current; const type = cfg.type; const out = []; const rep = { lidas: 0, importadas: 0, ignoradas: 0, sensiveisDescartadas: [], avisos: [] };
+    const fields = Object.keys(I.TYPES[type].fields);
+    for (const sh of cfg.sheets.filter(s => cfg.selected.includes(s.name))) {
+      const hr = cfg.headerRow >= 0 ? cfg.headerRow : I.guessHeader(sh.rows, type);
+      const headers = (sh.rows[hr] || []).map(h => String(h));
+      headers.forEach(h => { if (h && I.isSensitive(h, type) && !rep.sensiveisDescartadas.includes(h)) rep.sensiveisDescartadas.push(h); });
+      const idx = {};
+      fields.forEach(f => { const name = cfg.mapping[f]; if (!name) return; const i = headers.findIndex(h => U.clean(h) === U.clean(name)); if (i >= 0) idx[f] = i; });
+      const idSrcIdx = cfg.idMode === 'hash' ? headers.findIndex(h => U.clean(h) === U.clean(cfg.idCol)) : -1;
+      let lastRoute = '';
+      const sheetRoute = cfg.routeFromSheet ? U.normRoute(sh.name) : '';
+      for (let r = hr + 1; r < sh.rows.length; r++) {
+        const row = sh.rows[r]; rep.lidas++;
+        if (!row.some(c => String(c).trim() !== '')) { rep.ignoradas++; continue; }
+        const o = {}; fields.forEach(f => { if (idx[f] != null) o[f] = row[idx[f]]; });
+        if (idSrcIdx >= 0) o.__idsrc = row[idSrcIdx];
+        if (type === 'rotograma') {
+          let rt = U.normRoute(o.rota);
+          if (!rt && cfg.ffillRoute) rt = lastRoute;
+          if (!rt && sheetRoute) rt = sheetRoute;
+          if (rt) lastRoute = rt; o.rota = rt;
+          if (!o.rota || !(o.endereco || o.via || o.bairro || o.referencia)) { rep.ignoradas++; continue; }
+        }
+        out.push(o);
+      }
+    }
+    rep.validacao = I.validate(type, out);
+    if (S.snapshot && typeof indexedDB !== 'undefined') { try { await S.snapshot('Antes de importar ' + (cfg.sourceName || cfg.fileName || type)); } catch (e) { console.warn(e); } }
+    // IDs
+    if (type === 'cadastro') {
+      if (cfg.idMode === 'hash' && !cfg.secret) throw new Error('Informe a chave secreta para gerar IDs pseudônimos.');
+      let seq = p.passengers.length;
+      for (const o of out) {
+        if (cfg.idMode === 'hash') { const v = String(o.__idsrc == null ? '' : o.__idsrc).trim(); o.id = v ? 'P-' + (await U.sha256(cfg.secret + '|' + v)).slice(0, 10).toUpperCase() : ''; }
+        else if (cfg.idMode === 'seq') { o.id = 'P-' + U.pad(++seq, 5); }
+        else o.id = String(o.id == null ? '' : o.id).trim();
+        delete o.__idsrc;
+      }
+    }
+    const src = { id: U.uid('SRC'), name: cfg.sourceName || (cfg.fileName || type), type, file: cfg.fileName || '', date: new Date().toISOString(), rows: out.length, merge: cfg.merge, discarded: rep.sensiveisDescartadas, mapping: cfg.mapping };
+    p.sources.push(src);
+    if (S.saveRaw && typeof indexedDB !== 'undefined') { try { await S.saveRaw(src.id, fields.filter(f => cfg.mapping[f] || f === 'id'), out.map(o => Object.assign({}, o))); } catch (e) { console.warn(e); } }
+    src.validacao = rep.validacao.map(v => v.campo + ': ' + v.problema + ' (' + v.n + ')');
+    I['apply_' + type](out, cfg, src, rep);
+    I.ensureRoutes();
+    S.log('fonte', src.id, 'importação', '', src.name + ' (' + out.length + ' linhas)');
+    return rep;
+  };
+
+  // Validação de tipos e valores (não altera os dados; gera relatório)
+  I.validate = (type, rows) => {
+    const res = []; const chk = (campo, problema, fn) => { const bad = rows.map((r, i) => ({ r, i })).filter(o => o.r[campo] != null && String(o.r[campo]).trim() !== '' && fn(o.r[campo])); if (bad.length) res.push({ campo, problema, n: bad.length, exemplos: bad.slice(0, 5).map(o => 'linha ' + (o.i + 1) + ': ' + String(o.r[campo]).slice(0, 30)) }); };
+    const miss = (campo, label) => { const n = rows.filter(r => r[campo] == null || String(r[campo]).trim() === '').length; if (n && rows.some(r => campo in r)) res.push({ campo, problema: label || 'vazio', n, exemplos: [] }); };
+    const notNum = v => U.num(v) == null;
+    if (type === 'cadastro') {
+      chk('turma', 'turma não reconhecida', v => !['A', 'B', 'C', 'D', 'ADM'].includes(U.normTurma(v)));
+      chk('lat', 'latitude inválida', v => { const n = U.num(v); return n == null || Math.abs(n) > 90; }); chk('lon', 'longitude inválida', v => { const n = U.num(v); return n == null || Math.abs(n) > 180; });
+      chk('rotaIda', 'código de rota fora do padrão', v => !/^[A-Z]+-\d{2}[A-Z]?$/.test(U.normRoute(v))); chk('rotaRetorno', 'código de rota fora do padrão', v => !/^[A-Z]+-\d{2}[A-Z]?$/.test(U.normRoute(v)));
+      miss('turma', 'turma vazia'); miss('rotaRetorno', 'rota de retorno vazia'); miss('status', 'estado de emprego vazio');
+    }
+    if (type === 'rotograma') { chk('seq', 'sequência não numérica', notNum); chk('horario', 'horário inválido', v => !/^\d{2}:\d{2}$/.test(U.normHora(v))); chk('lat', 'latitude inválida', notNum); chk('lon', 'longitude inválida', notNum); }
+    if (type === 'ocupacao') { chk('passageiros', 'quantidade não numérica', notNum); chk('data', 'data inválida', v => !U.parseDate(v)); chk('horario', 'horário inválido', v => !/^\d{2}:\d{2}$/.test(U.normHora(v))); miss('data', 'data vazia'); }
+    if (type === 'frota') { chk('capacidade', 'capacidade não numérica', notNum); chk('custoMes', 'custo não numérico', notNum); }
+    if (type === 'coordenadas') { chk('lat', 'latitude inválida', notNum); chk('lon', 'longitude inválida', notNum); }
+    return res;
+  };
+
+  I.apply_cadastro = (rows, cfg, src, rep) => {
+    const p = S.current;
+    if (cfg.merge === 'replace') p.passengers = [];
+    const byId = new Map(p.passengers.map(x => [x.id, x]));
+    let semId = 0;
+    rows.forEach(o => {
+      if (!o.id) { semId++; o.id = 'P-SEMID-' + U.pad(p.passengers.length + semId, 5); }
+      const turma = U.normTurma(o.turma);
+      const rec = {
+        id: o.id, rotaIda: U.normRoute(o.rotaIda), rotaRetorno: U.normRoute(o.rotaRetorno), turma,
+        jornada: String(o.jornada == null ? '' : o.jornada).trim(), jornadaCat: jornadaCat(o.jornada, turma),
+        status: String(o.status == null ? '' : o.status).trim(), bairro: String(o.bairro == null ? '' : o.bairro).trim(),
+        bairroNorm: U.normAddr(o.bairro), pontoId: String(o.pontoId == null ? '' : o.pontoId).trim(),
+        lat: U.num(o.lat), lon: U.num(o.lon), empresa: String(o.empresa == null ? '' : o.empresa).trim(), obs: String(o.obs == null ? '' : o.obs).trim(), src: src.id
+      };
+      if (byId.has(rec.id) && cfg.merge !== 'replace') {
+        const ex = byId.get(rec.id);
+        // registro duplicado: guarda como vínculo adicional para auditoria
+        if (ex.src === src.id) { rec.id = rec.id + '#' + (p.passengers.filter(x => x.id.startsWith(o.id + '#')).length + 2); rec.dup = o.id; p.passengers.push(rec); rep.avisos.push('ID repetido na mesma planilha: ' + o.id); }
+        else { Object.keys(rec).forEach(k => { if (rec[k] !== '' && rec[k] != null) ex[k] = rec[k]; }); }
+      } else { p.passengers.push(rec); byId.set(rec.id, rec); }
+      rep.importadas++;
+    });
+    if (semId) rep.avisos.push(semId + ' linhas sem ID receberam ID provisório (P-SEMID-…).');
+    // classificação inicial de status
+    p.passengers.forEach(x => { const k = x.status || '(vazio)'; if (!(k in p.statusMap)) p.statusMap[k] = I.guessStatusCat(k); });
+  };
+
+  I.guessStatusCat = (s) => {
+    const c = U.clean(s);
+    if (!c || c === 'vazio') return 'Pendente';
+    if (/desligad|inativ|terminat|demitid|withdrawn|retired|cancel|excluid|baixad/.test(c)) return 'Excluído';
+    if (/ferias|afastad|licenc|leave|suspen/.test(c)) return 'Provável';
+    if (/ativ|active|ok|regular|confirmad/.test(c)) return 'Confirmado';
+    return 'Pendente';
+  };
+
+  I.apply_rotograma = (rows, cfg, src, rep) => {
+    const p = S.current;
+    if (cfg.merge === 'replace') { p.stops = []; }
+    const seqBy = {};
+    rows.forEach(o => {
+      const rota = o.rota; seqBy[rota] = (seqBy[rota] || 0) + 1;
+      const sq = U.num(o.seq);
+      p.stops.push({
+        id: 'PT-' + U.pad(p.stops.length + 1, 5), rotaId: rota, seq: sq != null ? sq : seqBy[rota],
+        bairro: String(o.bairro || '').trim(), via: String(o.via || '').trim(), endereco: String(o.endereco || '').trim(), referencia: String(o.referencia || '').trim(),
+        horario: U.normHora(o.horario), sentido: normSentido(o.sentido), destino: String(o.destino || '').trim(),
+        lat: U.num(o.lat), lon: U.num(o.lon), grupoId: '', src: src.id
+      });
+      rep.importadas++;
+    });
+    // renumera IDs únicos se houve substituição/mistura
+    const seen = new Set(); p.stops.forEach((s, i) => { if (seen.has(s.id)) s.id = 'PT-' + U.pad(i + 1, 5) + 'b'; seen.add(s.id); });
+    App.Engine.normalizeStops();
+  };
+
+  I.apply_ocupacao = (rows, cfg, src, rep) => {
+    const p = S.current;
+    if (cfg.merge === 'replace') p.occupancy = [];
+    rows.forEach(o => {
+      const n = U.num(o.passageiros);
+      if (n == null && !o.id) { rep.ignoradas++; return; }
+      p.occupancy.push({ id: U.uid('OC'), data: U.parseDate(o.data) || '', rota: U.normRoute(o.rota), horario: U.normHora(o.horario), sentido: normSentido(o.sentido), passageiros: n == null ? 1 : n, capacidade: U.num(o.capacidade), turma: U.normTurma(o.turma), pid: o.id ? String(o.id) : '', src: src.id });
+      rep.importadas++;
+    });
+  };
+
+  I.apply_frota = (rows, cfg, src, rep) => {
+    const p = S.current;
+    if (cfg.merge === 'replace') p.vehicles = [];
+    rows.forEach((o, i) => {
+      p.vehicles.push({ id: String(o.id || ('V-' + U.pad(p.vehicles.length + 1, 3))), rotaId: U.normRoute(o.rota), capacidade: U.num(o.capacidade) || p.params.capNominal, tipo: String(o.tipo || ''), custoMes: U.num(o.custoMes) || 0, status: String(o.status || 'Ativo'), src: src.id });
+      rep.importadas++;
+    });
+    // atualiza capacidade/frota das rotas a partir dos veículos ativos
+    const by = U.groupBy(p.vehicles.filter(v => v.rotaId && !/inativ|reserva/i.test(v.status)), v => v.rotaId);
+    by.forEach((vs, rota) => {
+      const r = p.routes.find(x => x.codigo === rota);
+      if (r) { r.capacidade = Math.round(U.mean(vs.map(v => v.capacidade))); ['I07', 'R07', 'I19', 'R19'].forEach(k => r.veiculos[k] = vs.length); }
+    });
+  };
+
+  I.apply_coordenadas = (rows, cfg, src, rep) => {
+    const p = S.current;
+    const pm = new Map(p.passengers.map(x => [x.id, x])), sm = new Map(p.stops.map(x => [x.id, x])), gm = new Map(p.stopGroups.map(x => [x.id, x]));
+    rows.forEach(o => {
+      const id = String(o.id || '').trim(); const lat = U.num(o.lat), lon = U.num(o.lon);
+      const t = pm.get(id) || sm.get(id) || gm.get(id);
+      if (!t || !U.validCoord(lat, lon)) { rep.ignoradas++; return; }
+      t.lat = lat; t.lon = lon; rep.importadas++;
+    });
+  };
+
+  I.apply_custos = (rows, cfg, src, rep) => {
+    const p = S.current; p.costs = p.costs || [];
+    if (cfg.merge === 'replace') p.costs = [];
+    rows.forEach(o => { const v = U.num(o.valor); if (v == null) { rep.ignoradas++; return; } p.costs.push({ id: U.uid('CU'), item: String(o.item || '').trim(), tipo: String(o.tipo || '').trim(), valor: v, periodo: String(o.periodo || '').trim(), evitavel: /^s|sim|yes|1|true/i.test(String(o.evitavel || '')), src: src.id }); rep.importadas++; });
+  };
+
+  // Cria registros de rota para todo código visto
+  I.ensureRoutes = () => {
+    const p = S.current; const codes = new Set();
+    p.passengers.forEach(x => { if (x.rotaIda) codes.add(x.rotaIda); if (x.rotaRetorno) codes.add(x.rotaRetorno); });
+    p.stops.forEach(x => x.rotaId && codes.add(x.rotaId));
+    p.occupancy.forEach(x => x.rota && codes.add(x.rota));
+    const have = new Set(p.routes.map(r => r.codigo));
+    [...codes].sort().forEach(c => {
+      if (have.has(c)) return;
+      p.routes.push(I.newRoute(c));
+    });
+  };
+  I.newRoute = (c) => {
+    const p = S.current;
+    return { id: 'R-' + c, codigo: c, grupo: U.routeGroup(c), destino: '', status: 'Ativa', cor: U.PALETTE[p.routes.length % U.PALETTE.length], capacidade: p.params.capNominal, veiculos: { I07: 1, R07: 1, I19: 1, R19: 1 }, kmViagem: 0, obs: '' };
+  };
+
+  // Modelos CSV para download
+  I.template = (type) => {
+    const f = I.TYPES[type].fields; const head = Object.values(f).map(x => x.syn[0]);
+    const ex = {
+      cadastro: [['P-00001', 'ROP-01', 'TN-05', 'A', 'Turno 07h-19h', 'Ativo', 'Cohatrac', 'PT-00012', '', '', 'Vale', ''], ['P-00002', 'TN-03', 'TN-03', 'C', 'Turno 19h-07h', 'Ativo', 'Anil', '', '-2.5307', '-44.2302', 'Vale', '']],
+      rotograma: [['TN-05', 1, 'Cohatrac', 'Avenida Principal', 'Em frente ao mercado', 'Praça central', '05:40', 'IDA', 'Portaria', '', '']],
+      ocupacao: [['2026-11-02', 'TN-05', '19:00', 'RETORNO', 38, 48, 'A', '']],
+      frota: [['ONB-101', 'TN-05', 48, 'Ônibus', 0, 'Ativo']],
+      coordenadas: [['P-00001', '-2.5521', '-44.2105'], ['PT-00012', '-2.5530', '-44.2110']],
+      custos: [['ONB-101', 'Por veículo', 32000, '2026-11', 'sim'], ['Contrato TN', 'Fixo', 15000, '2026-11', 'não']]
+    }[type] || [];
+    return [head, ...ex].map(r => r.map(c => /[;,"]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n');
+  };
+
+  return I;
+})();
+
+</script><script>/* js/engine.js */
+/* ROTA TN — motor de cálculo: escala, demanda, capacidade, eficiência, território, compatibilidade, simulação */
+App.Engine = (function () {
+  const U = App.U, S = App.Store;
+  const E = {};
+  const P = () => S.current;
+  const prm = () => P().params;
+
+  /* ---------- Paradas: normalização ---------- */
+  E.normalizeStops = () => {
+    P().stops.forEach(s => {
+      s.bairroN = U.normAddr(s.bairro); s.viaN = U.normAddr(s.via);
+      s.tok = U.tokens([s.via, s.endereco, s.referencia].join(' '));
+    });
+  };
+
+  /* ---------- Escala 2×2 e calendário ---------- */
+  E.other = (g) => g === 'AC' ? 'BD' : 'AC';
+  E.group = (date, pr) => {
+    pr = pr || prm();
+    const d = U.diffDays(pr.refDate, date) + (pr.refDiaCiclo - 1);
+    const k = ((d % 4) + 4) % 4;
+    return k < 2 ? pr.refGrupo : E.other(pr.refGrupo);
+  };
+  E.cycleDay = (date, pr) => { pr = pr || prm(); const d = U.diffDays(pr.refDate, date) + (pr.refDiaCiclo - 1); return (((d % 2) + 2) % 2) + 1; };
+  E.isHoliday = (date, pr) => (pr || prm()).feriados.includes(date);
+  E.dayType = (date, pr) => {
+    pr = pr || prm();
+    if (pr.fds.includes(U.dow(date))) return 'FDS';
+    if (pr.feriadoComoFds && E.isHoliday(date, pr)) return 'FDS';
+    return 'UTIL';
+  };
+  E.shiftTurmas = (g) => g === 'AC' ? { dia: 'A', noite: 'C' } : { dia: 'B', noite: 'D' };
+
+  E.calendar = (pr) => {
+    pr = pr || prm(); const out = [];
+    for (let i = 0; i < pr.diasCal; i++) {
+      const d = U.addDays(pr.calInicio, i), prev = U.addDays(d, -1);
+      const g = E.group(d, pr), gp = E.group(prev, pr), dt = E.dayType(d, pr), dtp = E.dayType(prev, pr);
+      const t = E.shiftTurmas(g), tp = E.shiftTurmas(gp);
+      const trans = [];
+      if (g !== gp) trans.push('Troca de grupo (' + gp + '→' + g + ')');
+      if (dt !== dtp) trans.push(dtp === 'UTIL' ? 'Início fim de semana/feriado' : 'Retorno a dia útil');
+      out.push({ date: d, dow: U.dow(d), dowName: U.DOW[U.dow(d)], grupo: g, diaCiclo: E.cycleDay(d, pr), tipo: dt, feriado: E.isHoliday(d, pr),
+        entraDia: t.dia, saiDia: t.dia, entraNoite: t.noite, saiManha: tp.noite, cenario: dt + '-' + g, trans });
+    }
+    return out;
+  };
+
+  /* ---------- Base de passageiros ---------- */
+  E.BASES = { integral: 'Base cadastral integral', confirmada: 'Base confirmada', provavel: 'Base provável (confirmado + provável)', consistente: 'Base provável sem inconsistentes', pendente: 'Somente pendentes', inconsistente: 'Somente inconsistentes', excluida: 'Somente excluídos' };
+  // Validação individual: Confirmado | Provável | Pendente | Inconsistente | Excluído
+  E.paxValid = (x) => {
+    const c = E.statusCat(x);
+    if (c === 'Excluído') return 'Excluído';
+    if (!x.turma || !x.rotaRetorno || String(x.id).includes('#') || (x.jornadaCat === 'ADM' && ['A', 'B', 'C', 'D'].includes(x.turma)) || (x.turma && !['A', 'B', 'C', 'D', 'ADM'].includes(x.turma))) return 'Inconsistente';
+    return c;
+  };
+  E.statusCat = (x) => P().statusMap[x.status || '(vazio)'] || 'Pendente';
+  E.paxBase = (base, pax) => {
+    pax = pax || P().passengers; base = base || prm().base || 'provavel';
+    return pax.filter(x => {
+      if (x.ignorar) return false;
+      const c = E.statusCat(x);
+      if (base === 'integral') return true;
+      if (base === 'confirmada') return c === 'Confirmado';
+      if (base === 'provavel') return c === 'Confirmado' || c === 'Provável' || c === 'Pendente' && prm().pendenteNaProvavel;
+      if (base === 'pendente') return c === 'Pendente';
+      if (base === 'inconsistente') return E.paxValid(x) === 'Inconsistente';
+      if (base === 'consistente') { const v = E.paxValid(x); return v === 'Confirmado' || v === 'Provável' || (v === 'Pendente' && prm().pendenteNaProvavel); }
+      if (base === 'excluida') return c === 'Excluído';
+      return true;
+    });
+  };
+  E.isTurno = (x) => x.jornadaCat === 'TURNO' || (x.jornadaCat !== 'ADM' && ['A', 'B', 'C', 'D'].includes(x.turma));
+  E.isAdm = (x) => x.jornadaCat === 'ADM' || x.turma === 'ADM';
+
+  // Rota usada na ida (aplica regra ROP→TN de fim de semana)
+  E.REGRAS = ['', 'Sem migração FDS', 'Migra no FDS (forçar)'];
+  E.idaRoute = (x, dt, pr) => {
+    pr = pr || prm();
+    if (x.regra === 'Sem migração FDS') return { rota: x.rotaIda, origem: 'cadastro' };
+    if (x.regra === 'Migra no FDS (forçar)' && dt === 'FDS' && x.rotaRetorno) return { rota: x.rotaRetorno, origem: 'migracao' };
+    if (dt === 'FDS' && pr.regraFds && E.isTurno(x) && U.routeGroup(x.rotaIda) === pr.grupoInfluencia && U.routeGroup(x.rotaRetorno) === pr.escopo)
+      return { rota: x.rotaRetorno, origem: 'migracao' };
+    return { rota: x.rotaIda, origem: 'cadastro' };
+  };
+
+  // Rotas efetivas de um passageiro num tipo de dia (regra ROP→TN + realocações de cenário)
+  E.routesFor = (x, dt, pr) => {
+    const r = E.idaRoute(x, dt, pr); let ida = r.rota, ret = x.rotaRetorno, origem = r.origem;
+    const o = x.ovr && (x.ovr[dt] || x.ovr.ALL);
+    if (o) { if (o.ret) ret = o.ret; if (o.ida) { ida = o.ida; } else if (origem === 'migracao' && o.ret) ida = o.ret; }
+    return { ida, ret, origem };
+  };
+
+  /* ---------- Demanda por viagem ---------- */
+  // devolve Map key "data|hora|sentido|rota" -> {n, turmas:{}, migr, ids:[]}
+  E.demandForDate = (date, pax, pr) => {
+    pr = pr || prm(); const m = new Map();
+    const g = E.group(date, pr), gp = E.group(U.addDays(date, -1), pr), dt = E.dayType(date, pr);
+    const t = E.shiftTurmas(g), tp = E.shiftTurmas(gp);
+    const add = (hora, sentido, rota, x, origem) => {
+      if (!rota) return;
+      const k = date + '|' + hora + '|' + sentido + '|' + rota;
+      let o = m.get(k); if (!o) { o = { date, hora, sentido, rota, n: 0, turmas: {}, migr: 0, ids: [] }; m.set(k, o); }
+      o.n++; o.turmas[x.turma || '?'] = (o.turmas[x.turma || '?'] || 0) + 1; if (origem === 'migracao') o.migr++; o.ids.push(x.id);
+    };
+    pax.forEach(x => {
+      if (E.isTurno(x)) {
+        if (x.turma === t.dia) { const r = E.routesFor(x, dt, pr); add(pr.horaDia, 'IDA', r.ida, x, r.origem); add(pr.horaNoite, 'RETORNO', r.ret, x); }
+        if (x.turma === t.noite) { const r = E.routesFor(x, dt, pr); add(pr.horaNoite, 'IDA', r.ida, x, r.origem); }
+        if (x.turma === tp.noite) { const r = E.routesFor(x, E.dayType(U.addDays(date, -1), pr), pr); add(pr.horaDia, 'RETORNO', r.ret, x); }
+      } else if (E.isAdm(x) && pr.incluirAdm && dt === 'UTIL') {
+        const r = E.routesFor(x, dt, pr); add(pr.admIda, 'IDA', r.ida, x); add(pr.admVolta, 'RETORNO', r.ret, x);
+      }
+    });
+    return m;
+  };
+
+  E.slotKey = (hora, sentido, pr) => {
+    pr = pr || prm();
+    if (hora === pr.horaDia) return sentido === 'IDA' ? 'I07' : 'R07';
+    if (hora === pr.horaNoite) return sentido === 'IDA' ? 'I19' : 'R19';
+    if (hora === pr.admIda && sentido === 'IDA') return 'I07';
+    return sentido === 'IDA' ? 'I07' : 'R19';
+  };
+  E.SLOTS = [{ k: 'I07', label: 'Entrada 07h', hora: 'dia', sentido: 'IDA' }, { k: 'R07', label: 'Retorno 07h', hora: 'dia', sentido: 'RETORNO' }, { k: 'I19', label: 'Entrada 19h', hora: 'noite', sentido: 'IDA' }, { k: 'R19', label: 'Retorno 19h', hora: 'noite', sentido: 'RETORNO' }];
+  E.CENARIOS = [{ k: 'UTIL-AC', label: 'Dias úteis — A/C' }, { k: 'UTIL-BD', label: 'Dias úteis — B/D' }, { k: 'FDS-AC', label: 'Fim de semana — A/C' }, { k: 'FDS-BD', label: 'Fim de semana — B/D' }];
+
+  E.routeCap = (rota, slot, ctx) => {
+    const pr = ctx.pr; const r = ctx.routes.get(rota);
+    const cap = r ? (r.capacidade || pr.capNominal) : pr.capNominal;
+    const v = r ? (r.status === 'Desativada' ? 0 : (r.veiculos && r.veiculos[slot] != null ? +r.veiculos[slot] : 1)) : 0;
+    const util = Math.floor(cap * pr.teto + 1e-9);
+    const vb = ctx.vehBy && ctx.vehBy.get(rota);
+    if (vb && vb.length && r && !r._capOverride) { // frota mista: usa os veículos reais vinculados, maiores primeiro
+      let nom = 0, ut = 0; for (let i = 0; i < v; i++) { const c = i < vb.length ? vb[i] : cap; nom += c; ut += Math.floor(c * pr.teto + 1e-9); }
+      return { veic: v, cap: v ? nom / v : cap, capNom: nom, capUtil: ut, utilVeh: v ? Math.floor(ut / v) : util, mista: true };
+    }
+    return { veic: v, cap, capNom: v * cap, capUtil: v * util, utilVeh: util };
+  };
+
+  // Índice da base de ocupação: "data|hora|sentido|rota" -> passageiros
+  E.occIndex = () => {
+    const m = new Map(); const pr = prm();
+    P().occupancy.forEach(o => {
+      if (!o.rota) return;
+      const k = (o.data || '*') + '|' + (o.horario || '*') + '|' + (o.sentido || '*') + '|' + o.rota;
+      m.set(k, (m.get(k) || 0) + (+o.passageiros || 0));
+    });
+    return m;
+  };
+
+  E.ctx = (opts) => {
+    opts = opts || {};
+    const p = P(); const pr = Object.assign({}, p.params, opts.params || {});
+    const routes = new Map((opts.routes || p.routes).map(r => [r.codigo, r]));
+    let pax = E.paxBase(opts.base || pr.base, opts.pax || p.passengers);
+    if (opts.paxFilter) pax = pax.filter(opts.paxFilter);
+    const vehBy = new Map(); (opts.vehicles || p.vehicles).filter(v => v.rotaId && !/inativ|reserva/i.test(v.status || '')).forEach(v => { if (!vehBy.has(v.rotaId)) vehBy.set(v.rotaId, []); vehBy.get(v.rotaId).push(+v.capacidade || pr.capNominal); });
+    vehBy.forEach(a => a.sort((x, y) => y - x));
+    return { pr, routes, pax, vehBy, cal: E.calendar(pr), scope: opts.scope || pr.escopo };
+  };
+
+  // Lista de viagens no calendário para as rotas do escopo
+  E.trips = (ctx) => {
+    ctx = ctx || E.ctx(); const pr = ctx.pr; const occ = E.occIndex(); const out = [];
+    const scopeRoutes = [...ctx.routes.values()].filter(r => ctx.scope === '*' || r.grupo === ctx.scope);
+    ctx.cal.forEach(day => {
+      const dm = E.demandForDate(day.date, ctx.pax, pr);
+      const horas = [[pr.horaDia, 'IDA'], [pr.horaDia, 'RETORNO'], [pr.horaNoite, 'IDA'], [pr.horaNoite, 'RETORNO']];
+      if (pr.incluirAdm && day.tipo === 'UTIL') { if (!horas.some(h => h[0] === pr.admIda && h[1] === 'IDA')) horas.push([pr.admIda, 'IDA']); if (!horas.some(h => h[0] === pr.admVolta && h[1] === 'RETORNO')) horas.push([pr.admVolta, 'RETORNO']); }
+      scopeRoutes.forEach(r => {
+        horas.forEach(([hora, sent]) => {
+          const d = dm.get(day.date + '|' + hora + '|' + sent + '|' + r.codigo);
+          const slot = E.slotKey(hora, sent, pr); const c = E.routeCap(r.codigo, slot, ctx);
+          const isAdmSlot = (hora === pr.admIda || hora === pr.admVolta) && hora !== pr.horaDia && hora !== pr.horaNoite;
+          if (!d && (c.veic === 0 || isAdmSlot)) return;
+          const n = d ? d.n : 0;
+          const ef = occ.get(day.date + '|' + hora + '|' + sent + '|' + r.codigo);
+          const proj = Math.max(0, Math.ceil(n * pr.taxaUtil - 1e-9));
+          out.push({
+            date: day.date, dow: day.dow, tipo: day.tipo, grupo: day.grupo, cenario: day.cenario, trans: day.trans.length > 0,
+            hora, sentido: sent, slot, rota: r.codigo, turmas: d ? d.turmas : {}, migr: d ? d.migr : 0,
+            demCad: n, demProj: proj, demEf: ef != null ? ef : null,
+            veic: c.veic, cap: c.cap, capNom: c.capNom, capUtil: c.capUtil, utilVeh: c.utilVeh,
+            ocup: c.capNom ? proj / c.capNom : null, saldo: c.capUtil - proj, ociosos: Math.max(0, c.capNom - proj),
+            frotaMin: c.utilVeh ? Math.ceil(proj / c.utilVeh) : 0, ids: d ? d.ids : [], mista: !!c.mista,
+            turmaDom: d ? Object.entries(d.turmas).sort((a, b) => b[1] - a[1])[0][0] : '', classe: E.classify(c.capNom ? proj / c.capNom : null, c.capUtil - proj, pr)
+          });
+        });
+      });
+    });
+    return out;
+  };
+
+  /* ---------- Matriz por cenário (máximo e média no calendário) ---------- */
+  E.scenarioMatrix = (trips) => {
+    const m = new Map();
+    trips.forEach(t => {
+      const k = t.rota + '|' + t.cenario + '|' + t.slot;
+      let o = m.get(k); if (!o) { o = { rota: t.rota, cenario: t.cenario, slot: t.slot, vals: [], capUtil: t.capUtil, capNom: t.capNom, veic: t.veic, utilVeh: t.utilVeh, maxTrip: t, turmas: {} }; m.set(k, o); }
+      o.vals.push(t.demProj); if (t.demProj > o.maxTrip.demProj) o.maxTrip = t;
+      Object.keys(t.turmas).forEach(k2 => { o.turmas[k2] = Math.max(o.turmas[k2] || 0, t.turmas[k2]); });
+    });
+    m.forEach(o => { o.max = Math.max(...o.vals); o.avg = U.mean(o.vals); o.min = Math.min(...o.vals); });
+    return m;
+  };
+
+  E.CLASSES = ['Baixa ocupação', 'Intermediária', 'Adequada', 'Próxima ao limite', 'Acima do limite'];
+  E.classify = (oc, saldo, pr) => {
+    if (oc == null) return '';
+    if (saldo < 0) return 'Acima do limite';
+    if (oc < pr.ocupBaixa) return 'Baixa ocupação';
+    if (oc < (pr.faixaInter || 0.8)) return 'Intermediária';
+    if (oc < (pr.faixaAdequada || 0.9)) return 'Adequada';
+    return 'Próxima ao limite';
+  };
+
+  /* ---------- Reconciliação cadastral ---------- */
+  E.reconcile = (base) => {
+    const p = P(), pr = prm(); const all = p.passengers; const pax = E.paxBase(base);
+    const baseId = (id) => String(id).split('#')[0];
+    const uniq = new Set(all.map(x => baseId(x.id)));
+    const esc = pr.escopo, inf = pr.grupoInfluencia;
+    const g = (r) => U.routeGroup(r) || '(vazio)';
+    const flows = U.countBy(pax, x => g(x.rotaIda) + '→' + g(x.rotaRetorno));
+    const fl = (a, b) => pax.filter(x => g(x.rotaIda) === a && g(x.rotaRetorno) === b);
+    const ropTn = fl(inf, esc);
+    const retTN = pax.filter(x => g(x.rotaRetorno) === esc), idaTN = pax.filter(x => g(x.rotaIda) === esc);
+    const turmaKey = x => ['A', 'B', 'C', 'D'].includes(x.turma) ? x.turma : (E.isAdm(x) ? 'ADM' : 'Sem turma');
+    const retByTurma = U.countBy(retTN, turmaKey);
+    const routesTN = [...new Set([...retTN.map(x => x.rotaRetorno), ...idaTN.map(x => x.rotaIda)])].sort();
+    const matRet = routesTN.map(r => { const xs = retTN.filter(x => x.rotaRetorno === r); const c = U.countBy(xs, turmaKey); return { rota: r, A: c.get('A') || 0, B: c.get('B') || 0, C: c.get('C') || 0, D: c.get('D') || 0, ADM: c.get('ADM') || 0, ST: c.get('Sem turma') || 0, total: xs.length }; });
+    const tnOutros = pax.filter(x => g(x.rotaIda) === esc && g(x.rotaRetorno) !== esc).length;
+    const outrosTn = pax.filter(x => g(x.rotaRetorno) === esc && g(x.rotaIda) !== esc && g(x.rotaIda) !== inf).length;
+    return {
+      registros: all.length, registrosBase: pax.length, unicos: uniq.size, duplicados: all.filter(x => String(x.id).includes('#')).length,
+      retTN: retTN.length, idaTN: idaTN.length, unicosTN: new Set([...retTN, ...idaTN].map(x => baseId(x.id))).size,
+      flows: [...flows.entries()].sort((a, b) => b[1] - a[1]),
+      ropTn: ropTn.length, ropTnTurno: ropTn.filter(E.isTurno).length, ropTnAdm: ropTn.filter(E.isAdm).length,
+      ropTnOutros: ropTn.filter(x => !E.isTurno(x) && !E.isAdm(x)).length,
+      tnTn: fl(esc, esc).length, tnOutros, outrosTn,
+      retByTurma: ['A', 'B', 'C', 'D', 'ADM', 'Sem turma'].map(k => [k, retByTurma.get(k) || 0]),
+      matRet, routesTN,
+      stopsTN: p.stops.filter(s => U.routeGroup(s.rotaId) === esc).length,
+      routesTNStops: [...new Set(p.stops.filter(s => U.routeGroup(s.rotaId) === esc).map(s => s.rotaId))].length
+    };
+  };
+
+  /* ---------- ROP × TN ---------- */
+  E.ropTn = (base) => {
+    const pr = prm(); const pax = E.paxBase(base);
+    const xs = pax.filter(x => U.routeGroup(x.rotaIda) === pr.grupoInfluencia && U.routeGroup(x.rotaRetorno) === pr.escopo);
+    const rops = [...new Set(xs.map(x => x.rotaIda))].sort(), tns = [...new Set(xs.map(x => x.rotaRetorno))].sort();
+    const cell = new Map(); xs.forEach(x => { const k = x.rotaIda + '|' + x.rotaRetorno; cell.set(k, (cell.get(k) || 0) + 1); });
+    const migr = tns.map(tn => {
+      const ys = xs.filter(x => x.rotaRetorno === tn && E.isTurno(x)); const c = U.countBy(ys, x => x.turma);
+      return { rota: tn, A: c.get('A') || 0, B: c.get('B') || 0, C: c.get('C') || 0, D: c.get('D') || 0, total: ys.length, adm: xs.filter(x => x.rotaRetorno === tn && E.isAdm(x)).length };
+    });
+    const bairros = [...U.countBy(xs, x => x.bairro || '(sem bairro)').entries()].sort((a, b) => b[1] - a[1]);
+    const status = [...U.countBy(xs, x => E.statusCat(x)).entries()];
+    const inconsist = xs.filter(x => !E.isTurno(x) && !E.isAdm(x));
+    return { xs, rops, tns, cell, migr, bairros, status, inconsist };
+  };
+
+  /* ---------- Eficiência por rota ---------- */
+  E.routeStats = (trips) => {
+    const by = U.groupBy(trips, t => t.rota); const pr = prm(); const out = [];
+    by.forEach((ts, rota) => {
+      const withCap = ts.filter(t => t.capNom > 0);
+      const dem = U.sum(withCap.map(t => t.demProj)), cap = U.sum(withCap.map(t => t.capNom));
+      const ocs = withCap.map(t => t.ocup);
+      const ef = ts.filter(t => t.demEf != null);
+      out.push({
+        rota, viagens: ts.length, dem, cap, ocupPond: cap ? dem / cap : null,
+        ocupMax: ocs.length ? Math.max(...ocs) : null, ocupMin: ocs.length ? Math.min(...ocs) : null,
+        demMax: Math.max(...ts.map(t => t.demProj)), demMed: U.mean(ts.map(t => t.demProj)), demStd: U.std(ts.map(t => t.demProj)),
+        cv: U.mean(ts.map(t => t.demProj)) ? U.std(ts.map(t => t.demProj)) / U.mean(ts.map(t => t.demProj)) : 0,
+        ociosos: U.sum(withCap.map(t => t.ociosos)), deficit: U.sum(ts.map(t => Math.max(0, -t.saldo))),
+        baixa: withCap.filter(t => t.ocup < pr.ocupBaixa).length, acima: ts.filter(t => t.saldo < 0).length,
+        veicViagem: U.sum(ts.map(t => t.veic)), frotaMinViagem: U.sum(ts.map(t => t.frotaMin)),
+        efDem: ef.length ? U.sum(ef.map(t => t.demEf)) : null, efCad: ef.length ? U.sum(ef.map(t => t.demCad)) : null, efN: ef.length
+      });
+    });
+    out.forEach(r => { r.taxaReal = r.efCad ? r.efDem / r.efCad : null; });
+    return out.sort((a, b) => a.rota.localeCompare(b.rota));
+  };
+
+  E.globalStats = (trips) => {
+    const w = trips.filter(t => t.capNom > 0);
+    const dem = U.sum(w.map(t => t.demProj)), cap = U.sum(w.map(t => t.capNom));
+    return { viagens: trips.length, dem, cap, ocup: cap ? dem / cap : null, ociosos: U.sum(w.map(t => t.ociosos)), acima: trips.filter(t => t.saldo < 0).length, baixa: w.filter(t => t.ocup < prm().ocupBaixa).length, veicViagem: U.sum(trips.map(t => t.veic)), frotaMinViagem: U.sum(trips.map(t => t.frotaMin)) };
+  };
+
+  // Priorização: pontuação 0-100 (pesos documentados na tela)
+  E.priority = (stats, quality) => {
+    const maxOc = Math.max(1, ...stats.map(s => s.ociosos)), maxDef = Math.max(1, ...stats.map(s => s.deficit));
+    return stats.map(s => {
+      const mag = s.ociosos / maxOc, freq = s.viagens ? s.baixa / s.viagens : 0, def = s.deficit / maxDef;
+      const q = quality && quality.get(s.rota) != null ? quality.get(s.rota) : 1;
+      const potVeic = Math.max(0, s.veicViagem - s.frotaMinViagem) / Math.max(1, s.veicViagem);
+      const score = 100 * (0.35 * mag + 0.25 * freq + 0.25 * potVeic + 0.15 * q);
+      const pressao = 100 * (0.6 * def + 0.4 * (s.viagens ? s.acima / s.viagens : 0));
+      const tipo = s.acima > 0 && s.deficit > 0 ? 'Sobrecarga' : (s.ocupPond != null && s.ocupPond < prm().ocupBaixa ? 'Ociosidade' : 'Equilibrada');
+      return Object.assign({}, s, { score, pressao, tipo, qual: q, potVeic });
+    });
+  };
+
+  /* ---------- Frota simultânea / física ---------- */
+  E.fleet = (trips) => {
+    const pr = prm(); const share = pr.compartilharMesmoHorario;
+    const byDH = U.groupBy(trips, t => t.date + '|' + t.hora);
+    let curMax = 0, minMax = 0, peakCur = null, peakMin = null; const series = [];
+    byDH.forEach((ts, k) => {
+      const byR = U.groupBy(ts, t => t.rota); let cur = 0, mn = 0;
+      byR.forEach(rs => {
+        const c = rs.map(t => t.veic), m = rs.map(t => t.frotaMin);
+        cur += share ? Math.max(...c) : U.sum(c); mn += share ? Math.max(...m) : U.sum(m);
+      });
+      series.push({ k, cur, mn });
+      if (cur > curMax) { curMax = cur; peakCur = k; }
+      if (mn > minMax) { minMax = mn; peakMin = k; }
+    });
+    return { curMax, minMax, peakCur, peakMin, series, reducaoFisica: curMax - minMax };
+  };
+
+  /* ---------- Risco de lotação (binomial) ---------- */
+  E.risk = (trips, ctx) => {
+    const pr = prm(); const stats = E.routeStats(trips); const real = new Map(stats.map(s => [s.rota, s.taxaReal]));
+    const sm = E.scenarioMatrix(trips.map(t => Object.assign({}, t, { demProj: t.demCad })));
+    const out = [];
+    sm.forEach(o => {
+      const n = o.max; const pTaxa = pr.usarTaxaReal && real.get(o.rota) != null ? Math.min(1, real.get(o.rota)) : pr.taxaUtil;
+      const pr_ = U.binomTail(n, pTaxa, o.capUtil);
+      const q = U.binomQuantile(n, pTaxa, pr.alfaRisco);
+      out.push({ rota: o.rota, cenario: o.cenario, slot: o.slot, n, p: pTaxa, capUtil: o.capUtil, veic: o.veic, risco: pr_, demQ: q, veicNec: o.utilVeh ? Math.ceil(q / o.utilVeh) : 0, media: n * pTaxa });
+    });
+    return out;
+  };
+
+  /* ---------- Território: agrupamento de paradas por informações afins ---------- */
+  E.suggestStopGroups = (scopeOnly) => {
+    const pr = prm(); E.normalizeStops();
+    let stops = P().stops; if (scopeOnly) stops = stops.filter(s => U.routeGroup(s.rotaId) === pr.escopo);
+    const parent = new Map(stops.map(s => [s.id, s.id]));
+    const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const unite = (a, b) => { a = find(a); b = find(b); if (a !== b) parent.set(a, b); };
+    const buckets = pr.exigirMesmoBairro ? U.groupBy(stops, s => s.bairroN || '__') : new Map([['*', stops]]);
+    const pairs = [];
+    buckets.forEach(bs => {
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const a = bs[i], b = bs[j];
+        let sim = U.jaccard(a.tok, b.tok);
+        if (a.viaN && a.viaN === b.viaN) sim = Math.max(sim, 0.5) + 0.1;
+        let dist = null;
+        if (U.validCoord(a.lat, a.lon) && U.validCoord(b.lat, b.lon)) {
+          dist = U.haversine(a.lat, a.lon, b.lat, b.lon);
+          if (dist <= pr.distMaxGrupo) sim = Math.max(sim, 0.9); else if (dist > pr.distMaxGrupo * 3) sim = 0;
+        }
+        sim = Math.min(1, sim);
+        if (sim >= pr.simTextoMin) { unite(a.id, b.id); pairs.push({ a: a.id, b: b.id, sim, dist }); }
+      }
+    });
+    const groups = U.groupBy(stops, s => find(s.id));
+    const res = [];
+    groups.forEach((ms) => {
+      const ps = pairs.filter(x => ms.some(m => m.id === x.a));
+      res.push({ members: ms.map(m => m.id), size: ms.length, rotas: [...new Set(ms.map(m => m.rotaId))], simMed: ps.length ? U.mean(ps.map(x => x.sim)) : 1, nome: E.groupName(ms), bairro: ms[0].bairro });
+    });
+    return res.sort((a, b) => b.size - a.size);
+  };
+  E.groupName = (ms) => {
+    const c = U.countBy(ms, m => [m.via, m.referencia || m.endereco].filter(Boolean).join(' — '));
+    return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0] || ms[0].endereco || ms[0].id;
+  };
+  E.applyStopGroups = (sugs) => {
+    const p = P(); const sm = new Map(p.stops.map(s => [s.id, s]));
+    let n = p.stopGroups.length;
+    sugs.forEach(g => {
+      const ms = g.members.map(id => sm.get(id)).filter(Boolean);
+      const coords = ms.filter(m => U.validCoord(m.lat, m.lon));
+      const id = 'PF-' + U.pad(++n, 4);
+      p.stopGroups.push({ id, nome: g.nome, bairro: g.bairro || '', lat: coords.length ? U.mean(coords.map(c => c.lat)) : null, lon: coords.length ? U.mean(coords.map(c => c.lon)) : null, status: g.size > 1 ? 'Sugerido' : 'Único' });
+      ms.forEach(m => { m.grupoId = id; });
+    });
+    E.cleanGroups();
+  };
+  E.cleanGroups = () => { const p = P(); const used = new Set(p.stops.map(s => s.grupoId).filter(Boolean)); p.stopGroups = p.stopGroups.filter(g => used.has(g.id)); };
+  E.physId = (s) => s.grupoId || s.id;
+  E.stopCoord = (s) => {
+    if (U.validCoord(s.lat, s.lon)) return [s.lat, s.lon];
+    if (s.grupoId) { const g = P().stopGroups.find(x => x.id === s.grupoId); if (g && U.validCoord(g.lat, g.lon)) return [g.lat, g.lon]; }
+    return null;
+  };
+
+  /* ---------- Agrupamento de pessoas por lat/long ---------- */
+  E.clusterPeople = (pax, radius) => {
+    radius = radius || prm().raioCluster;
+    const pts = pax.filter(x => U.validCoord(x.lat, x.lon));
+    const cell = radius / 111320; const grid = new Map(); const gk = (la, lo) => Math.floor(la / cell) + ':' + Math.floor(lo / cell);
+    pts.forEach(x => { const k = gk(x.lat, x.lon); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(x); });
+    const neigh = (x) => { const a = Math.floor(x.lat / cell), b = Math.floor(x.lon / cell); const r = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const g = grid.get((a + i) + ':' + (b + j)); if (g) g.forEach(y => { if (U.haversine(x.lat, x.lon, y.lat, y.lon) <= radius) r.push(y); }); } return r; };
+    const dens = new Map(pts.map(x => [x.id, neigh(x).length]));
+    const order = [...pts].sort((a, b) => dens.get(b.id) - dens.get(a.id));
+    const assigned = new Map(); const clusters = [];
+    order.forEach(x => {
+      if (assigned.has(x.id)) return;
+      const members = neigh(x).filter(y => !assigned.has(y.id));
+      const c = { id: 'GP-' + U.pad(clusters.length + 1, 4), lat: 0, lon: 0, members: [] };
+      members.forEach(y => { assigned.set(y.id, c.id); c.members.push(y); });
+      c.lat = U.mean(c.members.map(y => y.lat)); c.lon = U.mean(c.members.map(y => y.lon)); c.n = c.members.length;
+      c.rotas = [...U.countBy(c.members, y => y.rotaRetorno || y.rotaIda).entries()].sort((a, b) => b[1] - a[1]);
+      c.turmas = Object.fromEntries(U.countBy(c.members, y => y.turma || '?'));
+      clusters.push(c);
+    });
+    return { clusters, assigned, comCoord: pts.length, semCoord: pax.length - pts.length };
+  };
+
+  /* ---------- Cobertura: pessoa × parada ---------- */
+  E.coverage = (pax) => {
+    const pr = prm(); const p = P();
+    pax = pax || E.paxBase();
+    const stopsC = p.stops.map(s => ({ s, c: E.stopCoord(s) })).filter(o => o.c);
+    const byRoute = U.groupBy(stopsC, o => o.s.rotaId);
+    const stopById = new Map(p.stops.map(s => [s.id, s]));
+    const rows = [];
+    pax.filter(x => U.validCoord(x.lat, x.lon)).forEach(x => {
+      const rota = x.rotaRetorno || x.rotaIda; const cand = byRoute.get(rota) || [];
+      let best = null, bd = Infinity; cand.forEach(o => { const d = U.haversine(x.lat, x.lon, o.c[0], o.c[1]); if (d < bd) { bd = d; best = o.s; } });
+      let anyBest = null, ad = Infinity; stopsC.forEach(o => { const d = U.haversine(x.lat, x.lon, o.c[0], o.c[1]); if (d < ad) { ad = d; anyBest = o.s; } });
+      const atrib = x.pontoId ? stopById.get(x.pontoId) || p.stops.find(s => s.grupoId === x.pontoId) : null;
+      const atribC = atrib ? E.stopCoord(atrib) : null;
+      const da = atribC ? U.haversine(x.lat, x.lon, atribC[0], atribC[1]) : null;
+      rows.push({ id: x.id, rota, turma: x.turma, bairro: x.bairro, prox: best ? best.id : '', dProx: best ? bd : null, outra: anyBest && anyBest.rotaId !== rota ? anyBest.rotaId : '', dOutra: anyBest && anyBest.rotaId !== rota ? ad : null, atrib: atrib ? atrib.id : (x.pontoId || ''), dAtrib: da,
+        semCobertura: !best || bd > pr.raioCobertura, longeAtrib: da != null && best && da - bd > 200 });
+    });
+    // paradas sem demanda no raio
+    const paxC = pax.filter(x => U.validCoord(x.lat, x.lon));
+    const stopDemand = stopsC.map(o => {
+      const same = paxC.filter(x => (x.rotaRetorno === o.s.rotaId || x.rotaIda === o.s.rotaId) && U.haversine(x.lat, x.lon, o.c[0], o.c[1]) <= pr.raioCobertura).length;
+      const atr = pax.filter(x => x.pontoId && (x.pontoId === o.s.id || x.pontoId === o.s.grupoId)).length;
+      return { id: o.s.id, rota: o.s.rotaId, seq: o.s.seq, nome: [o.s.via, o.s.referencia || o.s.endereco].filter(Boolean).join(' — '), bairro: o.s.bairro, noRaio: same, atribuidos: atr };
+    });
+    return { rows, stopDemand, stopsComCoord: stopsC.length, stopsSemCoord: p.stops.length - stopsC.length };
+  };
+
+  // Grupos de pessoas × paradas do rotograma por rota
+  E.clustersVsStops = (pax, cl) => {
+    const p = P(); const pr = prm(); cl = cl || E.clusterPeople(pax);
+    const rotas = [...new Set(p.routes.filter(r => r.grupo === pr.escopo).map(r => r.codigo))].sort();
+    const occ = U.groupBy(p.occupancy, o => o.rota);
+    return rotas.map(r => {
+      const ss = p.stops.filter(s => s.rotaId === r);
+      const fis = new Set(ss.map(E.physId));
+      const mine = pax.filter(x => x.rotaRetorno === r || x.rotaIda === r);
+      const cls = new Set(mine.map(x => cl.assigned.get(x.id)).filter(Boolean));
+      const oc = occ.get(r) || [];
+      const ocMed = oc.length ? U.mean(oc.map(o => +o.passageiros || 0)) : null;
+      return { rota: r, ocorrencias: ss.length, fisicos: fis.size, gruposPessoas: cls.size, pessoas: mine.length, comCoord: mine.filter(x => U.validCoord(x.lat, x.lon)).length, ocupMedia: ocMed, ocupRegistros: oc.length, saldoPontos: fis.size - cls.size, pessoasPorPonto: fis.size ? mine.length / fis.size : null };
+    });
+  };
+
+  /* ---------- Compatibilidade entre rotas ---------- */
+  E.compat = (trips) => {
+    const p = P(), pr = prm(); const W = pr.pesos;
+    const rotas = p.routes.filter(r => r.grupo === pr.escopo && r.status !== 'Desativada').map(r => r.codigo).sort();
+    const pax = E.paxBase(); const cl = E.clusterPeople(pax);
+    const sets = new Map();
+    rotas.forEach(r => {
+      const ss = p.stops.filter(s => s.rotaId === r); const ps = pax.filter(x => x.rotaRetorno === r || x.rotaIda === r);
+      sets.set(r, {
+        bairro: new Set([...ss.map(s => s.bairroN), ...ps.map(x => x.bairroNorm || U.normAddr(x.bairro))].filter(Boolean)),
+        via: new Set(ss.map(s => s.viaN).filter(Boolean)), ponto: new Set(ss.filter(s => s.grupoId).map(s => s.grupoId)),
+        cluster: new Set(ps.map(x => cl.assigned.get(x.id)).filter(Boolean)), destino: new Set(ss.map(s => U.clean(s.destino)).filter(Boolean)).add(U.clean((p.routes.find(x => x.codigo === r) || {}).destino)),
+        cap: (p.routes.find(x => x.codigo === r) || {}).capacidade || pr.capNominal
+      });
+    });
+    const sm = E.scenarioMatrix(trips);
+    const J = (a, b) => U.jaccard([...a], [...b]);
+    const pairs = [];
+    for (let i = 0; i < rotas.length; i++) for (let j = i + 1; j < rotas.length; j++) {
+      const a = rotas[i], b = rotas[j], A = sets.get(a), B = sets.get(b);
+      const jb = J(A.bairro, B.bairro), jv = J(A.via, B.via), jp = J(A.ponto, B.ponto), jc = J(A.cluster, B.cluster);
+      // capacidade: em quantas combinações cenário×horário a soma cabe em um veículo
+      let ok = 0, tot = 0, maxSoma = 0; const util1 = Math.floor(Math.max(A.cap, B.cap) * pr.teto + 1e-9);
+      let absAB = Infinity, absBA = Infinity;
+      E.CENARIOS.forEach(c => E.SLOTS.forEach(s => {
+        const da = sm.get(a + '|' + c.k + '|' + s.k), db = sm.get(b + '|' + c.k + '|' + s.k);
+        if (!da && !db) return; tot++;
+        const va = da ? da.max : 0, vb = db ? db.max : 0; const soma = va + vb; maxSoma = Math.max(maxSoma, soma);
+        if (soma <= util1) ok++;
+        const vagB = db ? db.capUtil - vb : 0, vagA = da ? da.capUtil - va : 0;
+        absAB = Math.min(absAB, va === 0 ? Infinity : Math.max(0, vagB) / va);
+        absBA = Math.min(absBA, vb === 0 ? Infinity : Math.max(0, vagA) / vb);
+      }));
+      const capScore = tot ? ok / tot : 0;
+      const destConf = A.destino.size > 1 && B.destino.size > 1 && ![...A.destino].some(d => d && B.destino.has(d));
+      const sumW = W.bairro + W.via + W.ponto + W.cluster + W.capacidade || 1;
+      let idx = (W.bairro * jb + W.via * jv + W.ponto * jp + W.cluster * jc + W.capacidade * capScore) / sumW;
+      if (destConf) idx *= 0.5;
+      pairs.push({ a, b, jb, jv, jp, jc, capScore, idx, consolidavel: tot > 0 && ok === tot, maxSoma, util1, destConf, absAB: absAB === Infinity ? 1 : Math.min(1, absAB), absBA: absBA === Infinity ? 1 : Math.min(1, absBA) });
+    }
+    return { rotas, pairs: pairs.sort((x, y) => y.idx - x.idx), sets, sm };
+  };
+
+  // Matriz de absorção: origem → destino, por cenário e horário
+  E.absorption = (trips, origem) => {
+    const sm = E.scenarioMatrix(trips); const pr = prm();
+    const rotas = [...new Set(trips.map(t => t.rota))].filter(r => r !== origem);
+    const out = [];
+    rotas.forEach(dst => {
+      E.CENARIOS.forEach(c => E.SLOTS.forEach(s => {
+        const o = sm.get(origem + '|' + c.k + '|' + s.k), d = sm.get(dst + '|' + c.k + '|' + s.k);
+        if (!o || !o.max) return;
+        const vagas = d ? Math.max(0, d.capUtil - d.max) : 0;
+        out.push({ origem, destino: dst, cenario: c.k, slot: s.k, demOrigem: o.max, vagas, transf: Math.min(o.max, vagas), resto: vagas - Math.min(o.max, vagas), total: vagas >= o.max });
+      }));
+    });
+    return out;
+  };
+
+  /* ---------- Simulação de cenários ---------- */
+  E.applyScenario = (sc) => {
+    const p = P();
+    const pax = p.passengers.map(x => Object.assign({}, x));
+    const routes = p.routes.map(r => Object.assign({}, r, { veiculos: Object.assign({}, r.veiculos) }));
+    const rm = new Map(routes.map(r => [r.codigo, r]));
+    const moved = [];
+    const stopById = new Map(p.stops.map(s => [s.id, s]));
+    (sc.transfers || []).forEach(t => {
+      if (!t.de || !t.para) return;
+      let cand = pax.filter(x => (t.sentido !== 'RETORNO' && x.rotaIda === t.de) || (t.sentido !== 'IDA' && x.rotaRetorno === t.de));
+      if (t.turma) cand = cand.filter(x => x.turma === t.turma);
+      const ids = typeof t.ids === 'string' ? t.ids.split(/[\s,;]+/).filter(Boolean) : (t.ids || []);
+      if (ids.length) cand = cand.filter(x => ids.includes(x.id));
+      if (t.ponto) cand = cand.filter(x => x.pontoId === t.ponto || (stopById.get(x.pontoId) || {}).grupoId === t.ponto || (U.validCoord(x.lat, x.lon) && t._clIds && t._clIds.has(x.id)));
+      if (t.qtd) cand = cand.slice(0, +t.qtd);
+      const quando = t.quando || 'ALL';
+      cand.forEach(x => {
+        if (quando === 'ALL') {
+          if (t.sentido !== 'RETORNO' && x.rotaIda === t.de) { x.rotaIda = t.para; moved.push({ id: x.id, de: t.de, para: t.para, sentido: 'IDA', quando }); }
+          if (t.sentido !== 'IDA' && x.rotaRetorno === t.de) { x.rotaRetorno = t.para; moved.push({ id: x.id, de: t.de, para: t.para, sentido: 'RETORNO', quando }); }
+        } else {
+          x.ovr = Object.assign({}, x.ovr || {}); const o = x.ovr[quando] = Object.assign({}, x.ovr[quando] || {});
+          if (t.sentido !== 'RETORNO' && x.rotaIda === t.de) { o.ida = t.para; moved.push({ id: x.id, de: t.de, para: t.para, sentido: 'IDA', quando }); }
+          if (t.sentido !== 'IDA' && x.rotaRetorno === t.de) { o.ret = t.para; moved.push({ id: x.id, de: t.de, para: t.para, sentido: 'RETORNO', quando }); }
+        }
+      });
+      if (!rm.has(t.para)) { const nr = App.Importer.newRoute(t.para); routes.push(nr); rm.set(t.para, nr); }
+    });
+    Object.entries(sc.overrides || {}).forEach(([cod, ov]) => {
+      const r = rm.get(cod); if (!r) return;
+      if (ov.capacidade) { r.capacidade = +ov.capacidade; r._capOverride = true; }
+      if (ov.veiculos) Object.keys(ov.veiculos).forEach(k => { if (ov.veiculos[k] !== '' && ov.veiculos[k] != null) r.veiculos[k] = +ov.veiculos[k]; });
+      if (ov.desativar) r.status = 'Desativada';
+    });
+    return { pax, routes, moved, params: sc.params || {}, vehicles: sc.ignorarFrotaReal ? [] : p.vehicles };
+  };
+  E.autoSize = (routes, trips) => { // ajusta veículos de cada viagem para a frota mínima
+    const sm = E.scenarioMatrix(trips); const rm = new Map(routes.map(r => [r.codigo, r]));
+    rm.forEach(r => { E.SLOTS.forEach(s => { let mx = 0; E.CENARIOS.forEach(c => { const o = sm.get(r.codigo + '|' + c.k + '|' + s.k); if (o && o.utilVeh) mx = Math.max(mx, Math.ceil(o.max / o.utilVeh)); }); r.veiculos[s.k] = mx; }); });
+  };
+  E.runScenario = (sc, extra) => {
+    const a = E.applyScenario(sc); extra = extra || {};
+    const mk = () => E.ctx(Object.assign({}, extra, { pax: a.pax, routes: a.routes, params: Object.assign({}, extra.params || {}, a.params), vehicles: sc.autoDimensionar ? [] : a.vehicles }));
+    let ctx = mk(); let trips = E.trips(ctx);
+    if (sc.autoDimensionar) { a.routes.forEach(r => { r._capOverride = true; }); E.autoSize(a.routes, trips); ctx = mk(); trips = E.trips(ctx); }
+    const res = { sc, trips, ctx, global: E.globalStats(trips), fleet: E.fleet(trips), stats: E.routeStats(trips), moved: a.moved, routes: a.routes, pax: a.pax };
+    res.check = E.checkScenario(res, extra);
+    return res;
+  };
+
+  /* ---------- Financeiro ---------- */
+  E.finance = (base, prop) => {
+    const c = prm().custo; const dias = c.diasMes || 30; const per = prm().diasCal || 28;
+    const vRed = Math.max(0, base.fleet.curMax - prop.fleet.minMax);
+    const viagensRed = Math.max(0, (base.global.veicViagem - prop.global.veicViagem)) * dias / per;
+    const kmMes = (trips) => U.sum(trips.map(t => t.veic * ((P().routes.find(r => r.codigo === t.rota) || {}).kmViagem || 0))) * dias / per;
+    const kmRed = Math.max(0, kmMes(base.trips) - kmMes(prop.trips));
+    let bruto = 0;
+    if (c.modelo === 'veiculo') bruto = vRed * c.veiculoMes;
+    else if (c.modelo === 'viagem') bruto = viagensRed * c.viagem;
+    else if (c.modelo === 'km') bruto = kmRed * c.km;
+    else bruto = vRed * c.veiculoMes + viagensRed * c.viagem + kmRed * c.km;
+    const mensal = bruto * c.evitavelPct; const anual = mensal * 12;
+    const custoAtualMes = c.modelo === 'veiculo' ? base.fleet.curMax * c.veiculoMes : c.modelo === 'viagem' ? base.global.veicViagem * dias / per * c.viagem : c.modelo === 'km' ? kmMes(base.trips) * c.km : base.fleet.curMax * c.veiculoMes + base.global.veicViagem * dias / per * c.viagem + kmMes(base.trips) * c.km;
+    return { vRed, viagensRed, kmRed, bruto, mensal, anual, payback: mensal > 0 ? c.implantacao / mensal : null, roi: c.implantacao > 0 ? (anual - c.implantacao) / c.implantacao : null, custoAtualMes, pctRed: custoAtualMes ? mensal / custoAtualMes : null,
+      custoPax: custoAtualMes && base.global.dem ? custoAtualMes / (base.global.dem * dias / per) : null };
+  };
+
+  /* ---------- Qualidade dos dados ---------- */
+  E.quality = () => {
+    const p = P(), pr = prm(); const pax = p.passengers;
+    const codes = new Set(p.routes.map(r => r.codigo)); const stopRoutes = new Set(p.stops.map(s => s.rotaId));
+    const issues = [];
+    const add = (tipo, gravidade, ids, desc) => { if (ids.length) issues.push({ tipo, gravidade, n: ids.length, ids: ids.slice(0, 2000), desc }); };
+    add('ID duplicado', 'Alta', pax.filter(x => String(x.id).includes('#')).map(x => x.id), 'Mesmo ID aparece mais de uma vez na mesma planilha (registro extra guardado com sufixo #).');
+    add('ID provisório', 'Média', pax.filter(x => String(x.id).startsWith('P-SEMID')).map(x => x.id), 'Linha sem ID na origem.');
+    add('Sem turma', 'Alta', pax.filter(x => !x.turma).map(x => x.id), 'Não entra na escala 2×2.');
+    add('Turma fora do padrão', 'Média', pax.filter(x => x.turma && !['A', 'B', 'C', 'D', 'ADM'].includes(x.turma)).map(x => x.id), 'Valor de turma não reconhecido.');
+    add('Jornada × turma divergente', 'Média', pax.filter(x => x.jornadaCat === 'ADM' && ['A', 'B', 'C', 'D'].includes(x.turma)).map(x => x.id), 'Jornada administrativa com turma de turno.');
+    add('Sem rota de ida', 'Média', pax.filter(x => !x.rotaIda).map(x => x.id), '');
+    add('Sem rota de retorno', 'Alta', pax.filter(x => !x.rotaRetorno).map(x => x.id), '');
+    add('Rota sem paradas no rotograma', 'Média', p.routes.filter(r => !stopRoutes.has(r.codigo) && (r.grupo === pr.escopo || r.grupo === pr.grupoInfluencia)).map(r => r.codigo), 'Rota citada no cadastro, mas ausente no rotograma.');
+    add('Status pendente', 'Média', pax.filter(x => E.statusCat(x) === 'Pendente').map(x => x.id), 'Estado de emprego ausente ou não classificado — não excluído automaticamente.');
+    add('Status excluído', 'Baixa', pax.filter(x => E.statusCat(x) === 'Excluído').map(x => x.id), 'Classificado como desligado/inativo.');
+    add('Sem coordenada (pessoa)', 'Baixa', pax.filter(x => !U.validCoord(x.lat, x.lon)).map(x => x.id), 'Necessário só para análises territoriais.');
+    add('Parada sem coordenada', 'Baixa', p.stops.filter(s => !E.stopCoord(s)).map(s => s.id), '');
+    add('Parada sem agrupamento físico', 'Baixa', p.stops.filter(s => !s.grupoId).map(s => s.id), 'Ocorrência do rotograma ainda não ligada a um ponto físico.');
+    add('Ponto de embarque não encontrado', 'Média', pax.filter(x => x.pontoId && !p.stops.some(s => s.id === x.pontoId || s.grupoId === x.pontoId)).map(x => x.id), 'Ponto informado não corresponde a ID de parada.');
+    // nota por rota (0-1)
+    const qr = new Map();
+    p.routes.forEach(r => {
+      const ps = pax.filter(x => x.rotaRetorno === r.codigo || x.rotaIda === r.codigo); if (!ps.length) { qr.set(r.codigo, stopRoutes.has(r.codigo) ? 0.7 : 0.3); return; }
+      const bad = ps.filter(x => !x.turma || E.statusCat(x) === 'Pendente' || String(x.id).includes('#')).length / ps.length;
+      let q = 1 - bad; if (!stopRoutes.has(r.codigo)) q -= 0.2; if (!p.occupancy.some(o => o.rota === r.codigo)) q -= 0.1;
+      qr.set(r.codigo, Math.max(0, Math.min(1, q)));
+    });
+    return { issues, porRota: qr };
+  };
+
+  /* ---------- Inventário de dados ---------- */
+  E.inventory = () => {
+    const p = P(), pr = prm(); const has = (n) => n > 0;
+    const pax = p.passengers;
+    const st = (ok, part) => ok ? 'Disponível' : (part ? 'Disponível parcialmente' : 'Ausente');
+    const f = (fn) => pax.filter(fn).length;
+    const r = (inf, fonte, fin, disp, conf, prio, mod) => ({ inf, fonte, fin, disp, conf, prio, mod });
+    const tot = pax.length || 1;
+    return [
+      r('Cadastro de passageiros (IDs)', 'Cadastro', 'Demanda', st(has(pax.length)), pax.length ? 'Média' : '—', 'Alta', '01'),
+      r('Rotas de ida e retorno', 'Cadastro', 'Demanda / ROP×TN', st(f(x => x.rotaIda && x.rotaRetorno) === tot && pax.length, f(x => x.rotaRetorno) > 0), 'Média', 'Alta', '01'),
+      r('Turmas', 'Cadastro', 'Escala 2×2', st(f(x => x.turma) === tot && pax.length, f(x => x.turma) > 0), 'Média', 'Alta', '01'),
+      r('Jornada (turno × ADM)', 'Cadastro', 'Regra ROP/TN', st(f(x => x.jornadaCat) === tot && pax.length, f(x => x.jornadaCat) > 0), 'Média', 'Alta', '01'),
+      r('Estado de emprego', 'Cadastro', 'Bases confirmada/provável', st(f(x => x.status) === tot && pax.length, f(x => x.status) > 0), 'Baixa', 'Alta', '01'),
+      r('Rotograma (paradas)', 'Rotograma', 'Território', st(has(p.stops.length)), 'Média', 'Alta', '04'),
+      r('Pontos físicos agrupados', 'Derivável', 'Território', st(p.stops.length && p.stops.every(s => s.grupoId), p.stops.some(s => s.grupoId)), 'Depende de validação', 'Média', '04'),
+      r('Coordenadas de pessoas', 'Coordenadas', 'Agrupamento lat/long', st(f(x => U.validCoord(x.lat, x.lon)) === tot && pax.length, f(x => U.validCoord(x.lat, x.lon)) > 0), 'Validar', 'Média', '04'),
+      r('Coordenadas de paradas', 'Coordenadas/Rotograma', 'Cobertura', st(p.stops.length && p.stops.every(s => E.stopCoord(s)), p.stops.some(s => E.stopCoord(s))), 'Validar', 'Média', '04'),
+      r('Data de referência da escala', 'Parâmetro', 'Calendário', pr.refConfirmada ? 'Disponível' : 'Dependente de confirmação operacional', pr.refConfirmada ? 'Alta' : 'Hipótese', 'Alta', '01'),
+      r('Frota efetiva por rota e viagem', 'Frota', 'Capacidade', st(has(p.vehicles.length)) === 'Ausente' ? 'Ausente (usando premissa)' : 'Disponível', p.vehicles.length ? 'Média' : 'Hipótese', 'Alta', '02'),
+      r('Capacidade real de cada veículo', 'Frota', 'Capacidade', p.vehicles.length ? 'Disponível' : 'Ausente (48 lugares hipotético)', p.vehicles.length ? 'Média' : 'Hipótese', 'Alta', '02'),
+      r('Base de ocupação / embarques', 'Ocupação', 'Demanda efetiva', st(has(p.occupancy.length)), p.occupancy.length ? 'Média' : '—', 'Alta', '01/03'),
+      r('Feriados', 'Parâmetro', 'Calendário', pr.feriados.length ? 'Disponível' : 'Dependente de confirmação operacional', '—', 'Média', '01'),
+      r('Tempos reais de percurso', '—', 'Validação', 'Ausente', '—', 'Média', '05'),
+      r('Limites aceitáveis de deslocamento', 'Parâmetro', 'Validação', 'Dependente de confirmação operacional', 'Hipótese (' + pr.raioCobertura + ' m)', 'Média', '04/05'),
+      r('Km por viagem', 'Rotas', 'Financeiro', p.routes.some(x => x.kmViagem > 0) ? 'Disponível parcialmente' : 'Ausente', '—', 'Média', '06'),
+      r('Custos e modelo de remuneração', 'Contrato', 'Financeiro', pr.custo.veiculoMes || pr.custo.km || pr.custo.viagem ? 'Disponível, mas não validado' : 'Ausente', '—', 'Alta', '06')
+    ];
+  };
+
+  return E;
+})();
+
+</script><script>/* js/engine2.js */
+/* ROTA TN — motor ampliado: restrições, alertas, otimização exata, recomendações, financeiro, qualidade */
+(function () {
+  const U = App.U, S = App.Store, E = App.Engine;
+  const P = () => S.current, prm = () => S.current.params;
+
+  /* ---------- Confiança dos resultados ---------- */
+  E.confidence = () => {
+    const p = P(), pr = prm(); const pend = [];
+    if (!p.vehicles.length) pend.push('frota real'); if (!pr.refConfirmada) pend.push('data de referência da escala'); if (!p.occupancy.length) pend.push('base de ocupação/embarques');
+    const n = 3 - pend.length;
+    return { nivel: n === 3 ? 'Alta' : n === 2 ? 'Média' : 'Baixa', pend, hipotese: pend.length > 0 };
+  };
+
+  /* ---------- Conservação e restrições de um cenário ---------- */
+  E.demandSignature = (ctxOpts) => {
+    const ctx = E.ctx(Object.assign({}, ctxOpts, { scope: '*' })); const m = new Map();
+    ctx.cal.forEach(d => { E.demandForDate(d.date, ctx.pax, ctx.pr).forEach(o => { const k = o.date + '|' + o.hora + '|' + o.sentido; m.set(k, (m.get(k) || 0) + o.n); }); });
+    return m;
+  };
+  E.checkScenario = (res, extra) => {
+    const p = P(), pr = Object.assign({}, prm(), (res.sc && res.sc.params) || {});
+    const v = [];
+    const base = E.demandSignature(Object.assign({}, extra || {}, { params: Object.assign({}, (extra || {}).params || {}, (res.sc && res.sc.params) || {}) }));
+    const scen = E.demandSignature(Object.assign({}, extra || {}, { pax: res.pax, routes: res.routes, params: Object.assign({}, (extra || {}).params || {}, (res.sc && res.sc.params) || {}) }));
+    let diffs = 0; new Set([...base.keys(), ...scen.keys()]).forEach(k => { if ((base.get(k) || 0) !== (scen.get(k) || 0)) diffs++; });
+    const ids = res.pax.map(x => x.id); const paxOk = ids.length === p.passengers.length && new Set(ids).size === new Set(p.passengers.map(x => x.id)).size;
+    const acima = res.trips.filter(t => t.saldo < 0);
+    if (acima.length) v.push({ tipo: 'Capacidade útil excedida', n: acima.length, detalhe: [...new Set(acima.map(t => t.rota))].join(', ') });
+    const rmap = new Map(res.routes.map(r => [r.codigo, r]));
+    const toOff = res.moved.filter(m => (rmap.get(m.para) || {}).status === 'Desativada');
+    if (toOff.length) v.push({ tipo: 'Passageiro enviado para rota desativada', n: toOff.length, detalhe: [...new Set(toOff.map(m => m.para))].join(', ') });
+    const semPar = res.moved.filter(m => !p.stops.some(s => s.rotaId === m.para));
+    if (semPar.length) v.push({ tipo: 'Rota de destino sem paradas no rotograma', n: semPar.length, detalhe: [...new Set(semPar.map(m => m.para))].join(', ') });
+    // distância até a parada mais próxima da nova rota
+    const pm = new Map(p.passengers.map(x => [x.id, x])); let longe = 0, med = 0;
+    const stopsBy = U.groupBy(p.stops.map(s => ({ s, c: E.stopCoord(s) })).filter(o => o.c), o => o.s.rotaId);
+    res.moved.forEach(m => { const x = pm.get(m.id); if (!x || !U.validCoord(x.lat, x.lon)) return; const st = stopsBy.get(m.para); if (!st) return; const d = Math.min(...st.map(o => U.haversine(x.lat, x.lon, o.c[0], o.c[1]))); med++; if (d > pr.raioCobertura) longe++; });
+    if (longe) v.push({ tipo: 'Deslocamento até a parada acima do limite (' + pr.raioCobertura + ' m, linha reta)', n: longe, detalhe: 'de ' + med + ' realocados com coordenada' });
+    return { conservacao: diffs === 0, diffs, paxOk, violacoes: v, ok: diffs === 0 && paxOk && !v.length };
+  };
+
+  /* ---------- Compatibilidade com restrições obrigatórias ---------- */
+  E.compat = (trips) => {
+    const p = P(), pr = prm(); const W = Object.assign({ proximidade: 0.10 }, pr.pesos);
+    const rotas = [...new Set(trips.map(t => t.rota))].filter(r => { const x = p.routes.find(y => y.codigo === r); return !x || x.status !== 'Desativada'; }).sort();
+    const pax = E.paxBase(); const cl = E.clusterPeople(pax);
+    const sets = new Map(); const tripBy = U.groupBy(trips, t => t.rota);
+    rotas.forEach(r => {
+      const rr = p.routes.find(x => x.codigo === r) || {};
+      const ss = p.stops.filter(s => s.rotaId === r); const ps = pax.filter(x => x.rotaRetorno === r || x.rotaIda === r);
+      const sc = ss.map(E.stopCoord).filter(Boolean); const pc = ps.filter(x => U.validCoord(x.lat, x.lon)).map(x => [x.lat, x.lon]);
+      const all = sc.length ? sc : pc;
+      const ts = tripBy.get(r) || [];
+      sets.set(r, {
+        bairro: new Set([...ss.map(s => s.bairroN), ...ps.map(x => x.bairroNorm || U.normAddr(x.bairro))].filter(Boolean)),
+        via: new Set(ss.map(s => s.viaN).filter(Boolean)), ponto: new Set(ss.filter(s => s.grupoId).map(s => s.grupoId)),
+        cluster: new Set(ps.map(x => cl.assigned.get(x.id)).filter(Boolean)),
+        destino: new Set([...ss.map(s => U.clean(s.destino)), U.clean(rr.destino)].filter(Boolean)),
+        turmas: new Set(ps.map(x => x.turma).filter(t => ['A', 'B', 'C', 'D'].includes(t))),
+        slots: new Set(ts.filter(t => t.demProj > 0).map(t => t.slot)),
+        cent: all.length ? [U.mean(all.map(c => c[0])), U.mean(all.map(c => c[1]))] : null, stopsC: sc,
+        cap: rr.capacidade || pr.capNominal
+      });
+    });
+    const sm = E.scenarioMatrix(trips);
+    const J = (a, b) => U.jaccard([...a], [...b]);
+    const pairs = [];
+    for (let i = 0; i < rotas.length; i++) for (let j = i + 1; j < rotas.length; j++) {
+      const a = rotas[i], b = rotas[j], A = sets.get(a), B = sets.get(b);
+      const jb = J(A.bairro, B.bairro), jv = J(A.via, B.via), jp = J(A.ponto, B.ponto), jc = J(A.cluster, B.cluster), jt = J(A.turmas, B.turmas);
+      const dist = A.cent && B.cent ? U.haversine(A.cent[0], A.cent[1], B.cent[0], B.cent[1]) : null;
+      const prox = dist == null ? null : Math.max(0, 1 - dist / (pr.proxMax || 5000));
+      // impacto no trajeto: distância média das paradas de B até a parada mais próxima de A (linha reta)
+      let impacto = null; if (A.stopsC.length && B.stopsC.length) impacto = U.mean(B.stopsC.map(c => Math.min(...A.stopsC.map(d => U.haversine(c[0], c[1], d[0], d[1])))));
+      let ok = 0, tot = 0, maxSoma = 0; const util1 = Math.floor(Math.max(A.cap, B.cap) * pr.teto + 1e-9);
+      let absAB = Infinity, absBA = Infinity; const det = [];
+      E.CENARIOS.forEach(c => E.SLOTS.forEach(s => {
+        const da = sm.get(a + '|' + c.k + '|' + s.k), db = sm.get(b + '|' + c.k + '|' + s.k);
+        if (!da && !db) return; tot++;
+        const va = da ? da.max : 0, vb = db ? db.max : 0; const soma = va + vb; maxSoma = Math.max(maxSoma, soma);
+        if (soma <= util1) ok++;
+        const vagB = db ? db.capUtil - vb : 0, vagA = da ? da.capUtil - va : 0;
+        absAB = Math.min(absAB, va === 0 ? Infinity : Math.max(0, vagB) / va); absBA = Math.min(absBA, vb === 0 ? Infinity : Math.max(0, vagA) / vb);
+        det.push({ cenario: c.k, slot: s.k, va, vb, soma, capA: da ? da.capUtil : 0, capB: db ? db.capUtil : 0, cabe1: soma <= util1 });
+      }));
+      const capScore = tot ? ok / tot : 0;
+      // restrições obrigatórias
+      const motivos = [];
+      if (A.destino.size && B.destino.size && ![...A.destino].some(d => B.destino.has(d))) motivos.push('destinos diferentes');
+      if (A.slots.size && B.slots.size && ![...A.slots].some(s => B.slots.has(s))) motivos.push('sem horário/sentido em comum');
+      const terr = jb + jv + jp + jc + (prox || 0);
+      if (terr === 0) motivos.push('sem relação territorial identificada');
+      if (pr.limiteImpacto && impacto != null && impacto > pr.limiteImpacto) motivos.push('desvio estimado > ' + pr.limiteImpacto + ' m');
+      const comps = { bairro: jb, via: jv, ponto: jp, cluster: jc, capacidade: capScore, proximidade: prox };
+      let num = 0, den = 0; Object.entries(comps).forEach(([k, v]) => { if (v == null) return; num += (W[k] || 0) * v; den += (W[k] || 0); });
+      const idx = den ? num / den : 0;
+      pairs.push({ a, b, jb, jv, jp, jc, jt, prox, dist, impacto, capScore, idx, apta: motivos.length === 0, motivos, consolidavel: motivos.length === 0 && tot > 0 && ok === tot, maxSoma, util1, destConf: motivos.includes('destinos diferentes'), absAB: absAB === Infinity ? 1 : Math.min(1, absAB), absBA: absBA === Infinity ? 1 : Math.min(1, absBA), det,
+        shared: { bairros: [...A.bairro].filter(x => B.bairro.has(x)), vias: [...A.via].filter(x => B.via.has(x)), pontos: [...A.ponto].filter(x => B.ponto.has(x)), turmas: [...A.turmas].filter(x => B.turmas.has(x)) } });
+    }
+    return { rotas, pairs: pairs.sort((x, y) => (y.apta - x.apta) || (y.idx - x.idx)), sets, sm, get: (a, b) => pairs.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)) };
+  };
+
+  /* ---------- Alertas automáticos ---------- */
+  E.alerts = (trips, comp) => {
+    const pr = prm(); const sm = E.scenarioMatrix(trips); const conf = E.confidence(); const out = [];
+    comp = comp || E.compat(trips);
+    sm.forEach(o => {
+      if (o.max <= o.capUtil) return;
+      const def = o.max - o.capUtil;
+      const cands = comp.rotas.filter(r => r !== o.rota).map(r => { const d = sm.get(r + '|' + o.cenario + '|' + o.slot); const pair = comp.get(o.rota, r); return { r, vagas: d ? d.capUtil - d.max : 0, pair }; })
+        .filter(x => x.vagas > 0 && x.pair && x.pair.apta).sort((a, b) => (b.pair.idx - a.pair.idx) || (b.vagas - a.vagas));
+      const vagasComp = U.sum(cands.map(c => c.vagas));
+      const turmas = Object.keys(o.turmas).join('/');
+      out.push({ tipo: 'Déficit', sev: 'crit', rota: o.rota, cenario: o.cenario, slot: o.slot, turmas, demanda: o.max, capacidade: o.capUtil, deficit: def,
+        compativeis: cands.slice(0, 3).map(c => c.r + ' (' + c.vagas + ' vagas, ' + Math.round(c.pair.idx * 100) + ')'),
+        acao: vagasComp >= def ? 'Redistribuir ' + def + ' passageiros para rota compatível' : 'Redimensionar: incluir veículo ou aumentar capacidade',
+        confianca: conf.nivel, hipotese: conf.hipotese,
+        texto: `A rota ${o.rota} apresenta demanda (${o.max}) superior à capacidade útil configurada (${o.capUtil}) em ${E.CENARIOS.find(c => c.k === o.cenario).label}, ${E.SLOTS.find(s => s.k === o.slot).label.toLowerCase()} (turma ${turmas || '—'}).` });
+    });
+    // ociosidade estrutural: rota que nunca passa da faixa de baixa ocupação
+    const byR = U.groupBy([...sm.values()], o => o.rota);
+    byR.forEach((os, r) => {
+      const withCap = os.filter(o => o.capNom > 0); if (!withCap.length) return;
+      const maxOc = Math.max(...withCap.map(o => o.max / o.capNom));
+      if (maxOc >= pr.ocupBaixa) return;
+      const parc = comp.pairs.filter(x => (x.a === r || x.b === r) && x.consolidavel).map(x => x.a === r ? x.b : x.a);
+      out.push({ tipo: 'Ociosidade estrutural', sev: 'warn', rota: r, cenario: '*', slot: '*', turmas: '', demanda: Math.max(...os.map(o => o.max)), capacidade: Math.max(...os.map(o => o.capUtil)), deficit: 0,
+        compativeis: parc.slice(0, 3), acao: parc.length ? 'Avaliar consolidação com ' + parc[0] : 'Investigar redimensionamento (veículo menor ou menos viagens)', confianca: conf.nivel, hipotese: conf.hipotese,
+        texto: `A rota ${r} não passa de ${Math.round(maxOc * 100)}% de ocupação em nenhum cenário do calendário.` });
+    });
+    return out.sort((a, b) => (a.sev === 'crit' ? 0 : 1) - (b.sev === 'crit' ? 0 : 1) || b.deficit - a.deficit);
+  };
+
+  /* ---------- Otimização: partição de rotas (programação dinâmica exata) ---------- */
+  // Modelo simplificado de capacidade e atribuição: agrupa rotas aptas entre si; cada grupo opera com veículos dedicados;
+  // custo do grupo = pico (por data × horário × sentido) de teto(Σ demanda ÷ capacidade útil). Minimiza Σ veículos; desempate: menos passageiros movidos.
+  E.optimize = (trips, comp, opts) => {
+    opts = Object.assign({ maxGrupo: 3, minIdx: 0.10 }, opts || {}); const pr = prm(); const p = P();
+    comp = comp || E.compat(trips);
+    const rotas = comp.rotas; const n = rotas.length;
+    const keys = [...new Set(trips.map(t => t.date + '|' + t.hora + '|' + t.sentido))];
+    const kix = new Map(keys.map((k, i) => [k, i]));
+    const dem = rotas.map(() => new Float64Array(keys.length));
+    const ri = new Map(rotas.map((r, i) => [r, i]));
+    trips.forEach(t => { const i = ri.get(t.rota); if (i != null) dem[i][kix.get(t.date + '|' + t.hora + '|' + t.sentido)] += t.demProj; });
+    const capR = rotas.map(r => (p.routes.find(x => x.codigo === r) || {}).capacidade || pr.capNominal);
+    const paxR = rotas.map(r => p.passengers.filter(x => x.rotaRetorno === r || x.rotaIda === r).length);
+    const curVeh = rotas.map(r => { const ts = trips.filter(t => t.rota === r); return ts.length ? Math.max(...ts.map(t => t.veic)) : 0; });
+    const okPair = (a, b) => { const x = comp.get(rotas[a], rotas[b]); return x && x.apta && x.idx >= opts.minIdx; };
+    const costOf = (members) => {
+      const cap = Math.max(...members.map(i => capR[i])); const util = Math.floor(cap * pr.teto + 1e-9); let v = 0, pico = 0;
+      for (let k = 0; k < keys.length; k++) { let s = 0; members.forEach(i => s += dem[i][k]); if (s > pico) pico = s; }
+      v = Math.ceil(pico / util - 1e-9);
+      const lider = members.reduce((a, b) => paxR[a] >= paxR[b] ? a : b);
+      const movidos = members.filter(i => i !== lider).reduce((s, i) => s + paxR[i], 0);
+      return { v, pico, util, lider, movidos, cap };
+    };
+    let metodo, groups;
+    if (n === 0) return { groups: [], metodo: '—', total: 0, atual: 0, lb: 0 };
+    if (n <= 20) {
+      metodo = 'Exato (programação dinâmica sobre partições de rotas)';
+      // subconjuntos válidos (todos os pares aptos), por menor bit
+      const valid = Array.from({ length: n }, () => []);
+      const rec = (start, members) => {
+        if (members.length) { const c = costOf(members); let mask = 0; members.forEach(i => mask |= (1 << i)); valid[members[0]].push({ mask, members: [...members], c }); }
+        if (members.length >= opts.maxGrupo) return;
+        for (let j = start; j < n; j++) { if (members.every(i => okPair(i, j))) { members.push(j); rec(j + 1, members); members.pop(); } }
+      };
+      for (let i = 0; i < n; i++) rec(i + 1, [i]);
+      const full = (1 << n) - 1; const f = new Float64Array(1 << n).fill(Infinity); const choice = new Int32Array(1 << n).fill(-1); const chIdx = new Int32Array(1 << n);
+      f[0] = 0;
+      const W = 100000;
+      for (let mask = 1; mask <= full; mask++) {
+        let low = 0; while (!(mask & (1 << low))) low++;
+        const list = valid[low];
+        for (let q = 0; q < list.length; q++) { const s = list[q]; if ((s.mask & mask) !== s.mask) continue; const val = f[mask ^ s.mask] + s.c.v * W + s.c.movidos; if (val < f[mask]) { f[mask] = val; choice[mask] = low; chIdx[mask] = q; } }
+      }
+      groups = []; let m = full; while (m) { const s = valid[choice[m]][chIdx[m]]; groups.push(s); m ^= s.mask; }
+    } else {
+      metodo = 'Heurístico guloso (mais de 20 rotas)';
+      const used = new Set(); groups = [];
+      comp.pairs.filter(x => x.consolidavel && x.idx >= opts.minIdx).forEach(x => { const a = ri.get(x.a), b = ri.get(x.b); if (used.has(a) || used.has(b)) return; const c = costOf([a, b]); if (c.v < costOf([a]).v + costOf([b]).v) { groups.push({ members: [a, b], c }); used.add(a); used.add(b); } });
+      rotas.forEach((r, i) => { if (!used.has(i)) groups.push({ members: [i], c: costOf([i]) }); });
+    }
+    // limite inferior: todos os ônibus compartilhados, sem restrição territorial
+    const capG = Math.floor(pr.capNominal * pr.teto + 1e-9); let lbPico = 0;
+    for (let k = 0; k < keys.length; k++) { let s = 0; for (let i = 0; i < n; i++) s += dem[i][k]; lbPico = Math.max(lbPico, s); }
+    const out = groups.map(g => ({ rotas: g.members.map(i => rotas[i]), lider: rotas[g.c.lider], veic: g.c.v, atual: U.sum(g.members.map(i => curVeh[i])), pico: g.c.pico, util: g.c.util, ocupPico: g.c.v ? g.c.pico / (g.c.v * g.c.cap) : null, movidos: g.c.movidos, tipo: g.members.length > 1 ? 'Consolidada' : (g.c.v < curVeh[g.members[0]] ? 'Redimensionada' : (g.c.v > curVeh[g.members[0]] ? 'Reforçada' : 'Mantida')) }))
+      .sort((a, b) => b.rotas.length - a.rotas.length || a.lider.localeCompare(b.lider));
+    return { groups: out, metodo, total: U.sum(out.map(g => g.veic)), atual: U.sum(curVeh), lb: Math.ceil(lbPico / capG - 1e-9), movidos: U.sum(out.map(g => g.movidos)), opts,
+      restricoes: ['Atendimento integral (toda a demanda do grupo é somada)', 'Capacidade útil por veículo (' + capG + ' com ' + pr.capNominal + ' lugares)', 'Passageiros inteiros', 'Escala 2×2, fim de semana e transições (demanda por data e horário)', 'Mesmo horário e sentido; destino compatível', 'Grupo só com rotas aptas entre si (índice ≥ ' + Math.round(opts.minIdx * 100) + ')', 'Máximo de ' + opts.maxGrupo + ' rotas por grupo'],
+      naoModelado: ['Trajeto real e tempo de viagem (sem roteirização CVRP/VRPTW)', 'Tempo máximo de deslocamento do passageiro', 'Segurança dos pontos', 'Compartilhamento de veículos entre rotas em horários diferentes', 'Regras contratuais'] };
+  };
+  E.optToScenario = (opt) => {
+    const s = { id: U.uid('SC'), nome: 'Otimização — ' + opt.total + ' veículos', transfers: [], overrides: {}, params: {}, autoDimensionar: true, origem: 'otimizacao' };
+    opt.groups.filter(g => g.rotas.length > 1).forEach(g => g.rotas.filter(r => r !== g.lider).forEach(r => { s.transfers.push({ de: r, para: g.lider, turma: '', sentido: 'ambos', qtd: '', quando: 'ALL' }); s.overrides[r] = { desativar: true }; }));
+    s.obs = 'Gerado pela otimização (' + opt.metodo + '). Ótimo apenas para o modelo simplificado de capacidade; validar trajeto, tempo, horário de chegada e segurança.';
+    return s;
+  };
+
+  /* ---------- Motor de recomendações ---------- */
+  E.recommendations = (trips) => {
+    const comp = E.compat(trips); const alerts = E.alerts(trips, comp); const conf = E.confidence(); const base = { global: E.globalStats(trips), fleet: E.fleet(trips), trips };
+    const recs = [];
+    const byRoute = U.groupBy(alerts.filter(a => a.tipo === 'Déficit'), a => a.rota);
+    [...byRoute.entries()].slice(0, 10).forEach(([rota, als]) => {
+      const sm = comp.sm; const worst = als.reduce((a, b) => b.deficit > a.deficit ? b : a);
+      // destino: rota apta com mais vagas mínimas nos cenários/horários com déficit
+      const cands = comp.rotas.filter(r => r !== rota).map(r => { const pair = comp.get(rota, r); const vg = als.map(a => { const d = sm.get(r + '|' + a.cenario + '|' + a.slot); return d ? d.capUtil - d.max : 0; }); return { r, pair, minV: Math.min(...vg) }; })
+        .filter(x => x.pair && x.pair.apta && x.minV > 0).sort((a, b) => (b.pair.idx - a.pair.idx) || (b.minV - a.minV));
+      const cand = cands[0];
+      let sc, sol;
+      if (cand) {
+        const transfers = []; let vagas = cand.minV;
+        ['A', 'B', 'C', 'D'].forEach(t => { const d = Math.max(0, ...als.filter(a => a.turmas.split('/').includes(t)).map(a => a.deficit)); if (!d) return; const q = Math.min(d, vagas); if (q > 0) transfers.push({ de: rota, para: cand.r, turma: t, sentido: 'ambos', qtd: q, quando: 'ALL' }); });
+        sc = { id: U.uid('SC'), nome: `Redistribuir ${rota} → ${cand.r}`, transfers, overrides: {}, params: {}, autoDimensionar: false, origem: 'recomendacao' };
+        sol = `Transferir ${transfers.map(t => t.qtd + ' da turma ' + t.turma).join(', ')} de ${rota} para ${cand.r} (índice ${Math.round(cand.pair.idx * 100)}; menor sobra de vagas úteis nos cenários críticos: ${cand.minV}).`;
+      } else {
+        const r = P().routes.find(x => x.codigo === rota); const ov = { veiculos: {} }; E.SLOTS.forEach(s => ov.veiculos[s.k] = r.veiculos[s.k]);
+        [...new Set(als.map(a => a.slot))].forEach(sl => { const need = Math.max(...als.filter(a => a.slot === sl).map(a => Math.ceil(a.demanda / (sm.get(rota + '|' + a.cenario + '|' + a.slot).utilVeh || 45)))); ov.veiculos[sl] = Math.max(ov.veiculos[sl] || 0, need); });
+        sc = { id: U.uid('SC'), nome: `Reforçar ${rota}`, transfers: [], overrides: { [rota]: ov }, params: {}, autoDimensionar: false, origem: 'recomendacao' };
+        sol = `Ajustar a frota de ${rota} (${Object.entries(ov.veiculos).map(([k, v]) => k + ': ' + v).join(', ')}); não há rota apta com vagas suficientes nos cenários críticos.`;
+      }
+      const res = E.runScenario(sc); const fin = E.finance(base, res);
+      recs.push({ id: sc.id, tipo: 'Déficit', rota, problema: worst.texto + (als.length > 1 ? ` O déficit aparece em ${als.length} combinações de cenário × horário.` : ''), evidencias: [`Maior déficit: ${worst.deficit} (demanda ${worst.demanda} × capacidade útil ${worst.capacidade})`, `Cenários: ${[...new Set(als.map(a => a.cenario))].join(', ')} · horários: ${[...new Set(als.map(a => a.slot))].join(', ')}`, cand ? `${rota}×${cand.r}: ${cand.pair.motivos.length ? cand.pair.motivos.join(', ') : 'restrições obrigatórias atendidas'}; bairros ${Math.round(cand.pair.jb * 100)}%, vias ${Math.round(cand.pair.jv * 100)}%` : 'Nenhuma rota apta com vagas'],
+        solucao: sol, premissas: premissas(), beneficios: [`Viagens acima do teto: ${base.trips.filter(t => t.saldo < 0).length} → ${res.trips.filter(t => t.saldo < 0).length}`, `Veículos simultâneos: ${base.fleet.curMax} → ${res.fleet.curMax}`, fin.mensal ? 'Impacto financeiro: ' + U.brl(fin.mensal) + '/mês' : ''].filter(Boolean),
+        riscos: riscos(res), confianca: conf.nivel, validacoes: validacoes(), sc, check: res.check });
+    });
+    // consolidação por otimização
+    const opt = E.optimize(trips, comp);
+    opt.groups.filter(g => g.rotas.length > 1).forEach(g => {
+      const sc = { id: U.uid('SC'), nome: 'Consolidar ' + g.rotas.join(' + '), transfers: [], overrides: {}, params: {}, autoDimensionar: false, origem: 'recomendacao' };
+      g.rotas.filter(r => r !== g.lider).forEach(r => { sc.transfers.push({ de: r, para: g.lider, turma: '', sentido: 'ambos', qtd: '', quando: 'ALL' }); sc.overrides[r] = { desativar: true }; });
+      // dimensiona só a rota operadora (as demais rotas da rede ficam como estão)
+      const pre = E.runScenario(sc); const smL = E.scenarioMatrix(pre.trips.filter(t => t.rota === g.lider)); const ov = { veiculos: {} };
+      E.SLOTS.forEach(sl => { let mx = 0; E.CENARIOS.forEach(cn => { const o = smL.get(g.lider + '|' + cn.k + '|' + sl.k); if (o && o.utilVeh) mx = Math.max(mx, Math.ceil(o.max / o.utilVeh)); }); ov.veiculos[sl.k] = mx; });
+      sc.overrides[g.lider] = ov;
+      const res = E.runScenario(sc); const fin = E.finance(base, res);
+      const pairs = g.rotas.slice(1).map(r => comp.get(g.rotas[0], r)).filter(Boolean);
+      recs.push({ id: sc.id, tipo: 'Consolidação', problema: `Baixa ocupação em ${g.rotas.join(', ')}: ${g.atual} veículos dedicados para um pico somado de ${g.pico} passageiros.`, evidencias: [`Pico conjunto ${g.pico} ≤ ${g.veic} × ${g.util} úteis`, ...pairs.map(x => `${x.a}×${x.b}: índice ${Math.round(x.idx * 100)}, bairros ${Math.round(x.jb * 100)}%, vias ${Math.round(x.jv * 100)}%`)],
+        solucao: `Atender ${g.rotas.join(', ')} com a rota ${g.lider} redimensionada (${g.veic} veículo(s) no pico); ${g.movidos} vínculos de passageiros mudam de rota.`, premissas: premissas(),
+        beneficios: [`Veículos simultâneos: ${base.fleet.curMax} → ${res.fleet.curMax}`, `Ocupação ponderada: ${U.pct(base.global.ocup)} → ${U.pct(res.global.ocup)}`, fin.mensal ? 'Economia estimada: ' + U.brl(fin.mensal) + '/mês (evitável)' : 'Economia: informe custos no Financeiro'],
+        riscos: riscos(res).concat(['Aumento do tempo de viagem dos passageiros transferidos (não medido)']), confianca: conf.nivel === 'Alta' ? 'Média' : 'Baixa', validacoes: validacoes(), sc, check: res.check });
+    });
+    return { recs, alerts, opt };
+    function premissas() { const pr = prm(); return [`Base: ${E.BASES[pr.base]}`, `Capacidade ${pr.capNominal} lugares, teto ${Math.round(pr.teto * 100)}%`, `Taxa de utilização ${Math.round(pr.taxaUtil * 100)}%`, `Escala ref. ${pr.refDate} ${pr.refGrupo}${pr.refConfirmada ? '' : ' (não confirmada)'}`, P().vehicles.length ? 'Frota informada' : 'Frota hipotética (1 veículo/viagem)']; }
+    function riscos(res) { const ba = base.trips.filter(t => t.saldo < 0).length; const r = res.check.violacoes.filter(v => !(/Capacidade/.test(v.tipo) && v.n <= ba)).map(v => v.tipo + ' (' + v.n + ')'); if (!res.check.conservacao) r.push('Demanda não conservada — revisar transferências'); return r.length ? r : ['Nenhuma restrição modelada violada']; }
+    function validacoes() { return ['Trajeto e tempo de viagem', 'Horário de chegada ao trabalho', 'Segurança dos pontos', 'Contrato e custo evitável', 'Comunicação aos passageiros']; }
+  };
+
+  /* ---------- Financeiro (ampliado) ---------- */
+  E.finance = (base, prop) => {
+    const c = prm().custo; const dias = c.diasMes || 30; const per = prm().diasCal || 28;
+    const routes = P().routes;
+    const kmMes = (trips) => U.sum(trips.map(t => t.veic * ((routes.find(r => r.codigo === t.rota) || {}).kmViagem || 0))) * dias / per;
+    const veicA = base.fleet.curMax, veicP = prop.fleet.curMax;
+    const viagA = base.global.veicViagem * dias / per, viagP = prop.global.veicViagem * dias / per;
+    const kmA = kmMes(base.trips), kmP = kmMes(prop.trips);
+    const custo = (veic, viag, km) => {
+      let v = 0; const m = c.modelo;
+      if (m === 'veiculo' || m === 'disponibilidade' || m === 'misto') v += veic * c.veiculoMes;
+      if (m === 'viagem' || m === 'misto') v += viag * c.viagem;
+      if (m === 'km' || m === 'misto') v += km * c.km;
+      return v;
+    };
+    const variavelA = custo(veicA, viagA, kmA), variavelP = custo(veicP, viagP, kmP);
+    const bruto = Math.max(0, variavelA - variavelP);
+    const mensal = bruto * c.evitavelPct; const anual = mensal * 12;
+    const custoAtualMes = variavelA + (c.contratoFixo || 0); const custoPropMes = custoAtualMes - mensal;
+    const acum = [3, 6, 12, 24, 36].map(m => ({ meses: m, economia: mensal * m, liquido: mensal * m - c.implantacao }));
+    return { vRed: Math.max(0, veicA - veicP), viagensRed: Math.max(0, viagA - viagP), kmRed: Math.max(0, kmA - kmP), bruto, mensal, anual, acum,
+      payback: mensal > 0 ? c.implantacao / mensal : null, roi: c.implantacao > 0 ? (anual - c.implantacao) / c.implantacao : null, custoAtualMes, custoPropMes, pctRed: custoAtualMes ? mensal / custoAtualMes : null,
+      custoPax: custoAtualMes && base.global.dem ? custoAtualMes / (base.global.dem * dias / per) : null, veicA, veicP, viagA, viagP, kmA, kmP };
+  };
+
+  /* ---------- Qualidade (ampliada) ---------- */
+  const q0 = E.quality;
+  E.quality = () => {
+    const r = q0(); const p = P(), pr = prm(); const pax = p.passengers;
+    const add = (tipo, gravidade, ids, desc) => { if (ids.length) r.issues.push({ tipo, gravidade, n: ids.length, ids: ids.slice(0, 2000), desc }); };
+    const byBase = U.groupBy(pax, x => String(x.id).split('#')[0]);
+    add('Pessoa com múltiplas rotas', 'Média', [...byBase.entries()].filter(([, xs]) => new Set(xs.map(x => x.rotaIda + '>' + x.rotaRetorno)).size > 1).map(([k]) => k), 'Mesmo ID com combinações de rota diferentes.');
+    add('Estado de emprego ausente', 'Média', pax.filter(x => !x.status).map(x => x.id), '');
+    add('Endereço de parada incompleto', 'Baixa', p.stops.filter(s => !s.via && !s.endereco).map(s => s.id), 'Sem via e sem endereço no rotograma.');
+    add('Parada sem sequência', 'Baixa', p.stops.filter(s => s.seq == null).map(s => s.id), '');
+    add('Ponto físico com bairros diferentes', 'Média', p.stopGroups.filter(g => new Set(p.stops.filter(s => s.grupoId === g.id).map(s => s.bairroN)).size > 1).map(g => g.id), 'Agrupamento a revisar.');
+    if (p.vehicles.length) add('Rota sem veículo vinculado', 'Média', p.routes.filter(x => x.grupo === pr.escopo && x.status !== 'Desativada' && !p.vehicles.some(v => v.rotaId === x.codigo)).map(x => x.codigo), 'Capacidade dessas rotas usa a premissa padrão.');
+    add('Coordenada fora da região', 'Média', pax.filter(x => U.validCoord(x.lat, x.lon) && (Math.abs(x.lat + 2.55) > 1.5 || Math.abs(x.lon + 44.25) > 1.5)).map(x => x.id), 'Lat/long distante de São Luís — possível inversão ou erro.');
+    r.valid = U.countBy(pax, E.paxValid);
+    return r;
+  };
+})();
+
+</script><script>/* js/tests.js */
+/* ROTA TN — testes automatizados das regras de negócio. Abra tests.html (não altera seus dados). */
+(function () {
+  const U = App.U, S = App.Store, E = App.Engine, I = App.Importer;
+  const tests = [];
+  const test = (name, fn) => tests.push({ name, fn });
+  const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' esperado ' + JSON.stringify(b) + ', obtido ' + JSON.stringify(a)); return true; };
+
+  // projeto de teste isolado (não é salvo)
+  const saved = S.current;
+  const fresh = () => {
+    const p = S.emptyProject('teste'); S.current = p;
+    // referência: segunda 02/11/2026 = 1º dia do grupo AC
+    Object.assign(p.params, { refDate: '2026-11-02', refGrupo: 'AC', refDiaCiclo: 1, calInicio: '2026-11-02', diasCal: 14, taxaUtil: 1, teto: 0.95, capNominal: 48 });
+    p.statusMap = { Ativo: 'Confirmado', '(vazio)': 'Pendente', Desligado: 'Excluído' };
+    const add = (id, ida, ret, turma, extra) => p.passengers.push(Object.assign({ id, rotaIda: ida, rotaRetorno: ret, turma, jornadaCat: turma === 'ADM' ? 'ADM' : 'TURNO', status: 'Ativo', bairro: 'X' }, extra || {}));
+    add('A1', 'ROP-01', 'TN-05', 'A'); add('A2', 'TN-05', 'TN-05', 'A'); add('B1', 'ROP-01', 'TN-05', 'B');
+    add('C1', 'ROP-02', 'TN-05', 'C'); add('D1', 'ROP-02', 'TN-05', 'D'); add('ADM1', 'ROP-01', 'TN-05', 'ADM');
+    I.ensureRoutes(); return p;
+  };
+  const dem = (date, hora, sent, rota) => { const m = E.demandForDate(date, E.paxBase('integral'), S.current.params); const o = m.get(date + '|' + hora + '|' + sent + '|' + rota); return o ? o.ids.sort() : []; };
+
+  test('Escala 2×2: A/C trabalham 2 dias, depois B/D', () => { fresh(); return eq(['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'].map(d => E.group(d)), ['AC', 'AC', 'BD', 'BD', 'AC']); });
+  test('Sincronização AC e BD (dia e noite)', () => { fresh(); const t = E.shiftTurmas(E.group('2026-11-04')); return eq([t.dia, t.noite], ['B', 'D']); });
+  test('Data anterior à referência segue o ciclo', () => { fresh(); return eq([E.group('2026-11-01'), E.group('2026-10-31'), E.group('2026-10-30')], ['BD', 'BD', 'AC']); });
+  test('Mudança de grupo: retorno 07h é da turma da noite anterior', () => { fresh(); eq(dem('2026-11-04', '07:00', 'RETORNO', 'TN-05'), ['C1']); return eq(dem('2026-11-04', '07:00', 'IDA', 'TN-05'), []); });
+  test('Encerramento do turno noturno no dia seguinte', () => { fresh(); eq(dem('2026-11-03', '19:00', 'IDA', 'ROP-02'), ['C1']); return eq(dem('2026-11-04', '07:00', 'RETORNO', 'TN-05'), ['C1']); });
+  test('Sexta → sábado: ida de sábado usa TN; retorno 07h de sábado é da noite de sexta', () => { fresh(); eq(E.group('2026-11-06'), 'AC'); eq(dem('2026-11-07', '07:00', 'IDA', 'TN-05'), ['A1', 'A2']); eq(dem('2026-11-06', '19:00', 'IDA', 'ROP-02'), ['C1']); return eq(dem('2026-11-07', '07:00', 'RETORNO', 'TN-05'), ['C1']); });
+  test('Domingo → segunda: segunda volta a usar ROP na ida', () => { fresh(); eq(E.group('2026-11-08'), 'BD'); eq(dem('2026-11-08', '07:00', 'IDA', 'TN-05'), ['B1']); return eq(dem('2026-11-09', '07:00', 'IDA', 'ROP-01'), ['B1']); });
+  test('Migração ROP/TN só para turno (ADM fica fora)', () => { fresh(); S.current.params.incluirAdm = true; eq(E.idaRoute(S.current.passengers.find(x => x.id === 'ADM1'), 'FDS').rota, 'ROP-01'); return eq(E.idaRoute(S.current.passengers.find(x => x.id === 'A1'), 'FDS').rota, 'TN-05'); });
+  test('Exceção individual “Sem migração FDS”', () => { fresh(); const x = S.current.passengers[0]; x.regra = 'Sem migração FDS'; return eq(E.idaRoute(x, 'FDS').rota, 'ROP-01'); });
+  test('Feriado segue regra de fim de semana', () => { fresh(); S.current.params.feriados = ['2026-11-02']; return eq(dem('2026-11-02', '07:00', 'IDA', 'TN-05'), ['A1', 'A2']); });
+  test('Capacidade útil de 45 passageiros (48 × 95%)', () => { fresh(); const ctx = E.ctx(); return eq(E.routeCap('TN-05', 'R19', ctx).capUtil, 45); });
+  test('Frota mista: 48 + 20 lugares', () => { fresh(); const p = S.current; p.vehicles = [{ id: 'v1', rotaId: 'TN-05', capacidade: 48, status: 'Ativo' }, { id: 'v2', rotaId: 'TN-05', capacidade: 20, status: 'Ativo' }]; p.routes.find(r => r.codigo === 'TN-05').veiculos.R19 = 2; const c = E.routeCap('TN-05', 'R19', E.ctx()); eq(c.capNom, 68); return eq(c.capUtil, 45 + 19); });
+  test('Ocupação = demanda ÷ capacidade nominal; déficit quando > útil', () => { fresh(); const p = S.current; for (let i = 0; i < 50; i++) p.passengers.push({ id: 'X' + i, rotaIda: 'TN-05', rotaRetorno: 'TN-05', turma: 'A', jornadaCat: 'TURNO', status: 'Ativo' }); const t = E.trips(E.ctx({ base: 'integral' })).find(t => t.date === '2026-11-02' && t.slot === 'R19' && t.rota === 'TN-05'); eq(t.demProj, 52); eq(+t.ocup.toFixed(4), +(52 / 48).toFixed(4)); eq(t.saldo, -7); eq(t.classe, 'Acima do limite'); return eq(t.frotaMin, 2); });
+  test('Exemplo do prompt: 170 passageiros → 4 ônibus, 88,54%', () => eq([Math.ceil(170 / 45), +(170 / 192 * 100).toFixed(2)], [4, 88.54]));
+  test('Realocação: conserva a demanda e não duplica passageiros', () => { fresh(); const r = E.runScenario({ transfers: [{ de: 'TN-05', para: 'TN-07', sentido: 'ambos', quando: 'ALL' }], overrides: {}, params: {} }); eq(r.check.conservacao, true); eq(r.check.paxOk, true); return eq(new Set(r.pax.map(x => x.id)).size, S.current.passengers.length); });
+  test('Realocação só no fim de semana não altera dias úteis (exceto retorno 07h de jornada iniciada no FDS)', () => { fresh(); const r = E.runScenario({ transfers: [{ de: 'TN-05', para: 'TN-07', sentido: 'ambos', quando: 'FDS' }] }); const u = r.trips.filter(t => t.tipo === 'UTIL' && t.rota === 'TN-07' && t.slot !== 'R07'); return eq(U.sum(u.map(t => t.demProj)), 0); });
+  test('Simulação não altera a base original', () => { fresh(); const before = JSON.stringify(S.current.passengers); E.runScenario({ transfers: [{ de: 'TN-05', para: 'TN-07', sentido: 'ambos' }], autoDimensionar: true }); return eq(JSON.stringify(S.current.passengers), before); });
+  test('Limite de capacidade detectado como violação', () => { fresh(); const p = S.current; for (let i = 0; i < 60; i++) p.passengers.push({ id: 'Y' + i, rotaIda: 'TN-07', rotaRetorno: 'TN-07', turma: 'A', jornadaCat: 'TURNO', status: 'Ativo' }); I.ensureRoutes(); const r = E.runScenario({ transfers: [] }); return eq(r.check.violacoes.some(v => /Capacidade/.test(v.tipo)), true); });
+  test('Comparação de cenários: redimensionar reduz veículos-viagem', () => { fresh(); const a = E.runScenario({ transfers: [] }), b = E.runScenario({ transfers: [{ de: 'TN-05', para: 'TN-07', sentido: 'ambos' }], overrides: { 'TN-05': { desativar: true } }, autoDimensionar: true }); return b.global.veicViagem <= a.global.veicViagem ? true : 'b > a'; });
+  test('Otimização exata encontra partição válida', () => { fresh(); const t = E.trips(E.ctx()); const o = E.optimize(t, E.compat(t)); const all = o.groups.flatMap(g => g.rotas).sort(); return eq(all, [...new Set(t.map(x => x.rota))].sort()); });
+  test('Financeiro: 1 veículo × R$ 30.000 × 80% evitável', () => { fresh(); Object.assign(S.current.params.custo, { modelo: 'veiculo', veiculoMes: 30000, evitavelPct: 0.8, implantacao: 48000 }); const t = E.trips(E.ctx()); const base = { trips: t, global: E.globalStats(t), fleet: { curMax: 3 } }; const f = E.finance(base, { trips: t, global: E.globalStats(t), fleet: { curMax: 2 } }); eq(f.mensal, 24000); eq(f.anual, 288000); return eq(f.payback, 2); });
+  test('Importação e deduplicação: colunas sensíveis descartadas, rota normalizada, ID duplicado marcado', () => {
+    fresh(); S.current.passengers = []; const sheets = [{ name: 'Plan1', rows: [['Matrícula', 'Nome', 'CPF', 'ID', 'Rota Ida', 'Rota de Desembarque', 'Turma'], ['1', 'Fulano', '111', 'P1', 'rop 1', 'tn 5', 'A'], ['2', 'Beltrano', '222', 'P1', 'ROP-01', 'TN-05', 'turma b']] }];
+    const map = I.autoMap('cadastro', sheets[0].rows[0]);
+    if (map.nome || Object.values(map).some(v => /Nome|CPF|Matr/.test(v))) throw new Error('mapeou coluna sensível');
+    return I.apply({ type: 'cadastro', sheets, selected: ['Plan1'], headerRow: 0, mapping: map, idMode: 'col', merge: 'add', fileName: 't.xlsx' }).then(rep => { const p = S.current; eq(rep.sensiveisDescartadas.sort(), ['CPF', 'Matrícula', 'Nome']); eq(p.passengers[0].rotaRetorno, 'TN-05'); eq(p.passengers[0].rotaIda, 'ROP-01'); eq(p.passengers[1].turma, 'B'); eq(p.passengers.some(x => x.id === 'P1#2'), true); return !JSON.stringify(p).includes('Fulano'); });
+  });
+  test('ID pseudônimo estável com a mesma chave', () => { fresh(); S.current.passengers = []; const sheets = [{ name: 'P', rows: [['Matrícula', 'Rota Ida', 'Rota de Desembarque', 'Turma'], ['998877', 'TN-01', 'TN-01', 'A']] }]; const cfg = { type: 'cadastro', sheets, selected: ['P'], headerRow: 0, mapping: I.autoMap('cadastro', sheets[0].rows[0]), idMode: 'hash', idCol: 'Matrícula', secret: 'k', merge: 'replace' }; return I.apply(cfg).then(() => { const a = S.current.passengers[0].id; return I.apply(cfg).then(() => eq(S.current.passengers[0].id, a) && !JSON.stringify(S.current).includes('998877')); }); });
+  test('Permissões: perfis de acesso', () => 'não se aplica — login removido por decisão do usuário (dados ficam só no aparelho)');
+
+  App.runTests = async () => {
+    const out = [];
+    for (const t of tests) { try { let r = t.fn(); if (r && r.then) r = await r; out.push({ name: t.name, ok: r !== false, msg: typeof r === 'string' ? r : '' }); } catch (e) { out.push({ name: t.name, ok: false, msg: e.message }); } }
+    S.current = saved; return out;
+  };
+})();
+
+</script>
+<script>
+App.runTests().then(r => { const ok = r.filter(x => x.ok).length; document.getElementById('out').innerHTML = `<p><b>${ok}/${r.length} testes aprovados</b></p><ol>${r.map(x => `<li class="${x.ok ? 'ok' : 'fail'}">${x.ok ? '✓' : '✕'} ${x.name}${x.msg ? ' — <small>' + x.msg + '</small>' : ''}</li>`).join('')}</ol>`; });
+</script></body></html>

@@ -1,0 +1,9 @@
+TRANSPORT INTELLIGENCE — versão em arquivo único
+
+1. Apague da pasta "gestao" do repositório os arquivos antigos (index.html, tests.html e as pastas css e js, se existirem).
+2. Envie para a pasta "gestao" apenas estes dois arquivos: index.html e tests.html.
+3. Faça o commit, espere 1-2 minutos e abra https://rastreabilidade-de-anomalias.github.io/gestao/ (Ctrl + F5).
+
+Tudo (estilos e código) está dentro do index.html. É preciso internet só para as bibliotecas de planilhas e de mapa.
+Os dados ficam no navegador do aparelho. Faça backup pelo botão "Backup".
+Testes: https://rastreabilidade-de-anomalias.github.io/gestao/tests.html
